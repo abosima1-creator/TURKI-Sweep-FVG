@@ -2,7 +2,8 @@ name: TURKI Sweep-FVG Scan
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    # تداول (SA): ~06:45-12:15 UTC | الأمريكي (US): ~14:30-21:00 UTC (كل 15 دقيقة)
+    - cron: "*/15 6-12,14-21 * * 1-5"
   workflow_dispatch:
 
 permissions:
@@ -19,10 +20,13 @@ jobs:
       - name: Install dependencies
         run: pip install yfinance pandas numpy
       - name: Run Sweep-FVG scanner
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python scanner.py
-      - name: Commit and push signals.json
+      - name: Commit and push signals and history
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add signals.json
-          git diff --cached --quiet || (git commit -m "chore: update signals.json" && git push)
+          git add signals.json signals_history.csv 2>/dev/null || git add signals.json
+          git diff --cached --quiet || (git commit -m "chore: update signals and history" && git push)
