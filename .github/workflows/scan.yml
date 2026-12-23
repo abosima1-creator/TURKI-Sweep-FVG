@@ -29,5 +29,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add signals.json scan_state.json signals_history.csv 2>/dev/null || git add signals.json
-          git diff --cached --quiet || (git commit -m "chore: tiered live update" && git push)
+          git add signals.json signals_history.csv 2>/dev/null || git add signals.json
+          git diff --cached --quiet || (git commit -m "chore: fast live update" && git push)
