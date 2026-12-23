@@ -3,6 +3,7 @@ import json
 import os
 import urllib.request
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
@@ -48,6 +49,21 @@ def load_watchlist(path: str = "watchlist.txt"):
     return (sa_syms or DEFAULT_SA), (us_syms or DEFAULT_US)
 
 
+def fetch_finnhub_quote(symbol: str, api_key: str):
+    url = f"https://finnhub.io/api/v1/quote?symbol={urllib.parse.quote(symbol)}&token={urllib.parse.quote(api_key)}"
+    req = urllib.request.Request(url, headers={"User-Agent": "TURKI-Sweep-FVG/1.0"})
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    c = data.get("c")
+    if isinstance(c, (int, float)) and c > 0:
+        return {
+            "price": round(float(c), 2),
+            "change_pct": round(float(data.get("dp") or 0.0), 2),
+            "live_ts": int(data.get("t") or 0),
+        }
+    return None
+
+
 def find_pivots(df: pd.DataFrame, left: int = 3, right: int = 3):
     lows = df["Low"].values
     highs = df["High"].values
@@ -64,7 +80,6 @@ def find_pivots(df: pd.DataFrame, left: int = 3, right: int = 3):
 
 
 def detect_fvg_bull(df: pd.DataFrame, max_age_bars: int = 32):
-    """اكتشاف آخر فجوة قيمة عادلة صاعدة (Bullish FVG) صالحة ضمن عمر محدد."""
     n = len(df)
     if n < 5:
         return None
@@ -97,19 +112,19 @@ def compute_vwap(df: pd.DataFrame) -> float:
     return float((typical * vol).sum() / total_vol)
 
 
-def analyze_symbol(ticker: str, market: str):
+def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
     clean_sym = ticker.replace(".SR", "")
     name_ar = SA_NAMES.get(clean_sym, clean_sym)
 
     try:
-        df_1h = yf.download(ticker, period="45d", interval="1h", progress=False, auto_adjust=False)
-        df_5m = yf.download(ticker, period="5d", interval="5m", progress=False, auto_adjust=False)
+        df_1h = yf.download(ticker, period="30d", interval="1h", progress=False, auto_adjust=False)
+        df_5m = yf.download(ticker, period="3d", interval="5m", progress=False, auto_adjust=False)
     except Exception:
         return None
 
-    if df_1h is None or df_1h.empty or len(df_1h) < 55:
+    if df_1h is None or df_1h.empty or len(df_1h) < 35:
         return None
-    if df_5m is None or df_5m.empty or len(df_5m) < 40:
+    if df_5m is None or df_5m.empty or len(df_5m) < 30:
         return None
 
     if isinstance(df_1h.columns, pd.MultiIndex):
@@ -125,19 +140,28 @@ def analyze_symbol(ticker: str, market: str):
         .agg({"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"})
         .dropna()
     )
-    if len(df_4h) < 15:
+    if len(df_4h) < 12:
         return None
 
     price = float(df_5m["Close"].iloc[-1])
     prev_close = float(df_5m["Close"].iloc[-2]) if len(df_5m) >= 2 else price
     chg_pct = ((price - prev_close) / prev_close * 100.0) if prev_close > 0 else 0.0
+    price_source = "yfinance"
 
-    # حارس فجوة الافتتاح الحادة (Gap Guard)
+    if market == "US" and finnhub_key:
+        try:
+            q = fetch_finnhub_quote(clean_sym, finnhub_key)
+            if q:
+                price = q["price"]
+                chg_pct = q["change_pct"]
+                price_source = "finnhub_live"
+        except Exception:
+            pass
+
     day_open = float(df_5m["Open"].iloc[0])
     gap_pct = abs((price - day_open) / day_open * 100.0) if day_open > 0 else 0.0
     gap_guard_ok = gap_pct <= 8.0
 
-    # مؤشرات الاتجاه والسيولة
     ema50_4h = float(df_4h["Close"].ewm(span=min(50, len(df_4h)), adjust=False).mean().iloc[-1])
     trend_4h_ok = price >= ema50_4h * 0.94
 
@@ -149,7 +173,6 @@ def analyze_symbol(ticker: str, market: str):
     rvol = round(curr_vol / avg_vol, 2) if avg_vol > 0 else 0.0
     rvol_ok = rvol >= 1.2
 
-    # 1) سحب السيولة على 4H (توسيع النافذة إلى 8 شمعات)
     p_lows, p_highs = find_pivots(df_4h.iloc[:-1], left=2, right=2)
     ref_low = p_lows[-1][1] if p_lows else float(df_4h["Low"].iloc[-12:-1].min())
     ref_high = p_highs[-1][1] if p_highs else float(df_4h["High"].iloc[-12:-1].max())
@@ -159,12 +182,10 @@ def analyze_symbol(ticker: str, market: str):
     closed_above_low = float(df_4h["Close"].iloc[-1]) > ref_low
     sweep_confirmed = bool(swept_low and closed_above_low)
 
-    # 2) تحول الهيكل (BOS) على 5m
     _, p5_highs = find_pivots(df_5m.iloc[:-2], left=2, right=2)
     last_minor_high = p5_highs[-1][1] if p5_highs else float(df_5m["High"].iloc[-12:-2].max())
     bos_5m = bool(price > last_minor_high)
 
-    # 3) فجوة القيمة العادلة (FVG) صاعدة على 5m
     fvg = detect_fvg_bull(df_5m.tail(45), max_age_bars=32)
     in_fvg = False
     retest_ok = False
@@ -173,7 +194,6 @@ def analyze_symbol(ticker: str, market: str):
         recent_low_5m = float(df_5m["Low"].tail(6).min())
         retest_ok = recent_low_5m <= fvg["top"] and price >= fvg["bottom"]
 
-    # 4) الوقف والهدف و R:R (تخفيف حد R:R في ENTRY إلى 1.1)
     stop = round(min(ref_low, fvg["bottom"] if fvg else ref_low) * 0.995, 2)
     target = round(ref_high * 0.998, 2) if ref_high > price else round(price * 1.03, 2)
     risk = max(price - stop, 0.0001)
@@ -210,6 +230,7 @@ def analyze_symbol(ticker: str, market: str):
         "market": market,
         "price": round(price, 2),
         "change_pct": round(chg_pct, 2),
+        "price_source": price_source,
         "rvol": rvol,
         "vwap_5m": round(vwap_5m, 2),
         "above_vwap": above_vwap,
@@ -289,17 +310,25 @@ def send_telegram_entries(rows, ts_utc: str):
 
 def main():
     sa_syms, us_syms = load_watchlist("watchlist.txt")
+    finnhub_key = os.environ.get("FINNHUB_API_KEY", "").strip()
     sa_rows, us_rows = [], []
 
-    for sym in sa_syms:
-        res = analyze_symbol(sym, "SA")
-        if res:
-            sa_rows.append(res)
-
-    for sym in us_syms:
-        res = analyze_symbol(sym, "US")
-        if res:
-            us_rows.append(res)
+    tasks = [(s, "SA") for s in sa_syms] + [(s, "US") for s in us_syms]
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        futures = {
+            ex.submit(analyze_symbol, sym, mkt, finnhub_key): (sym, mkt)
+            for sym, mkt in tasks
+        }
+        for fut in as_completed(futures):
+            try:
+                res = fut.result()
+                if res:
+                    if res["market"] == "SA":
+                        sa_rows.append(res)
+                    else:
+                        us_rows.append(res)
+            except Exception:
+                continue
 
     sa_rows.sort(key=lambda x: (x["score"], x["rr"]), reverse=True)
     us_rows.sort(key=lambda x: (x["score"], x["rr"]), reverse=True)
@@ -307,7 +336,7 @@ def main():
     ts_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     payload = {
         "updated_at": ts_utc,
-        "strategy": "4H Sweep + 5m BOS + FVG Retest (R:R>=1.1, 4H Sweep 8 bars)",
+        "strategy": "4H Sweep + 5m BOS + FVG Retest (Live Parallel + Finnhub)",
         "SA": sa_rows,
         "US": us_rows,
     }

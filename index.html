@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TURKI Sweep-FVG Radar — رادار سحب السيولة و FVG</title>
-  <script type="text/javascript" src="https://me.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=ettiK_mLomzulmTbn9DheFEDXACK_UqDjwyulI8sEwVq8lPBuDr-iHdeNFIkQgS4xX8iTX7IrauAfBiCfUsI0TJbwSR83H-LBJmQzKze1AOnULnAs_t8VETdZa-1H4kXXqoz8jLahCDnn98UTzGN3yBfrTkzk5uhlMa77duz0DSOIMupL80iErK5c7jTLrAPqTiMlK-RjeXFcr9A4LrzA2aA20Pag-l7vMTQvbPU6wk96a0FXIIViT7FHSW0c1FcLCfyver38VRwU9B0pK_XmqG9oOCwlEhmXzZCcuweB5PkvjAanb79c2IxWnimDQ2_" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://me.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pBMk5tTmhOV1V4WWpOa01tWmtOakZqTURBd05qWXpOR0UyTVRFMlpqSTVZekEwWVRRMVkyRmhZVFF5WmprNU9HVVNDeElIRVB5VXVMLXlEQmdCJmZpbGVuYW1lPWluZGV4Lmh0bWwmb3BpPTEwMzEzNTA1MA"/><style>
+  <script type="text/javascript" src="https://me.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=y1AuEmzTHO8EOW5bx5gztvDMKbi5YeP1sMSG1wWPQ_tWWGhv6PPtOCtsXtuIhBaKMa4gkN2K0rnM_mdcPdLVGXVvD-cpMEjl-13VW6zw6EXn-uyzTKNk07mDE8ljfapKxp8fPggUT6yNkxGOhB9Km1ed0z35JS7GWJWbzRF9S6AmgTkojCDR09CymszXw7fWgAiTFqNoDfjcfzVw6bzJkZZbQ6iK76mTXqaHLWc4hxOeARGxHKs4vRZS0lFu9Tts7G-A5SW6vMmIsdPJUGfhs7wF2MRTVusZ4XiOqIB_4X_bmPN0wk63D0gmQKHcbJXr" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://me.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pBNE9EVTBOR1F6TmprM1ptWmhZamszTURBd05qWXpOVEF6TVdJNFpHRXdNakEwWVRRM05UUXlNelF4T0RGa05ERVNDeElIRVB5VXVMLXlEQmdCJmZpbGVuYW1lPWluZGV4X2xpdmUuaHRtbCZvcGk9MTAzMTM1MDUw"/><style>
     :root {
       --bg: #0b1220;
       --card: #152033;
@@ -46,6 +46,7 @@
     .badge.WAIT { background: rgba(148,163,184,0.18); color: var(--muted); }
     .pos { color: var(--entry); }
     .neg { color: var(--exit); }
+    .live-tag { color: var(--entry); font-size: 0.72rem; margin-right: 4px; font-weight: 700; }
     .tv-btn { background: #1d4ed8; border-color: #2563eb; color: #fff; padding: 4px 8px; font-size: 0.78rem; border-radius: 6px; }
   </style>
 </head>
@@ -59,7 +60,8 @@
       <div class="controls">
         <button id="btnSA" class="active" onclick="setMarket('SA')">السوق السعودي (تداول)</button>
         <button id="btnUS" onclick="setMarket('US')">السوق الأمريكي (US)</button>
-        <button onclick="loadSignals()">تحديث</button>
+        <button id="btnAuto" class="active" onclick="toggleAuto()">تحديث تلقائي: 30ث</button>
+        <button onclick="loadSignals()">تحديث الآن</button>
       </div>
     </header>
 
@@ -100,7 +102,7 @@
   </div>
 
   <script>
-    let state = { market: 'SA', data: null };
+    let state = { market: 'SA', data: null, auto: true, timer: null };
 
     function setMarket(m) {
       state.market = m;
@@ -114,13 +116,28 @@
       window.open(`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym)}`, '_blank');
     }
 
+    function toggleAuto() {
+      state.auto = !state.auto;
+      const btn = document.getElementById('btnAuto');
+      btn.textContent = state.auto ? 'تحديث تلقائي: 30ث' : 'تحديث تلقائي: متوقف';
+      btn.classList.toggle('active', state.auto);
+      if (state.auto) startAuto();
+      else if (state.timer) { clearInterval(state.timer); state.timer = null; }
+    }
+
+    function startAuto() {
+      if (state.timer) clearInterval(state.timer);
+      state.timer = setInterval(() => { if (!document.hidden) loadSignals(); }, 30000);
+    }
+
     async function loadSignals() {
       try {
         const res = await fetch('signals.json?t=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         state.data = await res.json();
+        const localTime = new Date().toLocaleTimeString('ar-SA');
         document.getElementById('updatedAt').textContent =
-          `الاستراتيجية: ${state.data.strategy || '4H Sweep + 5m BOS + FVG'} • آخر تحديث: ${state.data.updated_at}`;
+          `الاستراتيجية: ${state.data.strategy || '4H Sweep + 5m BOS + FVG'} • آخر تحديث: ${state.data.updated_at} • فحص المتصفح: ${localTime}`;
         render();
       } catch (e) {
         document.getElementById('updatedAt').textContent = 'تعذر تحميل signals.json — شغّل GitHub Actions أولاً.';
@@ -155,11 +172,12 @@
       document.getElementById('tbody').innerHTML = rows.map(r => {
         const fvgTxt = r.fvg ? `${r.fvg.bottom} - ${r.fvg.top}` : '-';
         const chgCls = r.change_pct >= 0 ? 'pos' : 'neg';
+        const liveBadge = r.price_source === 'finnhub_live' ? '<span class="live-tag">● مباشر</span>' : '';
         return `
           <tr>
             <td><strong>${r.symbol}</strong><div class="meta">${r.name_ar || ''}</div></td>
             <td><span class="badge ${r.stage}">${r.stage_ar}</span></td>
-            <td dir="ltr">${r.price}</td>
+            <td dir="ltr">${r.price}${liveBadge}</td>
             <td class="${chgCls}" dir="ltr">${r.change_pct >= 0 ? '+' : ''}${r.change_pct}%</td>
             <td dir="ltr">${r.rvol}x</td>
             <td>${r.sweep_4h ? '✓' : '—'}</td>
@@ -175,6 +193,7 @@
     }
 
     loadSignals();
+    startAuto();
   </script>
 </body>
 </html>
