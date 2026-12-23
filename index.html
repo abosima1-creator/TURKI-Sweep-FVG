@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TURKI Sweep-FVG Radar — رادار سحب السيولة و FVG</title>
+  <script type="text/javascript" src="https://me.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=ettiK_mLomzulmTbn9DheFEDXACK_UqDjwyulI8sEwVq8lPBuDr-iHdeNFIkQgS4xX8iTX7IrauAfBiCfUsI0TJbwSR83H-LBJmQzKze1AOnULnAs_t8VETdZa-1H4kXXqoz8jLahCDnn98UTzGN3yBfrTkzk5uhlMa77duz0DSOIMupL80iErK5c7jTLrAPqTiMlK-RjeXFcr9A4LrzA2aA20Pag-l7vMTQvbPU6wk96a0FXIIViT7FHSW0c1FcLCfyver38VRwU9B0pK_XmqG9oOCwlEhmXzZCcuweB5PkvjAanb79c2IxWnimDQ2_" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://me.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pBMk5tTmhOV1V4WWpOa01tWmtOakZqTURBd05qWXpOR0UyTVRFMlpqSTVZekEwWVRRMVkyRmhZVFF5WmprNU9HVVNDeElIRVB5VXVMLXlEQmdCJmZpbGVuYW1lPWluZGV4Lmh0bWwmb3BpPTEwMzEzNTA1MA"/><style>
+    :root {
+      --bg: #0b1220;
+      --card: #152033;
+      --border: #2a3b56;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --entry: #22c55e;
+      --prep: #f59e0b;
+      --sweep: #a78bfa;
+      --exit: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 1440px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    h1 { margin: 0; font-size: 1.35rem; color: var(--accent); }
+    .meta { font-size: 0.85rem; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    button, input, select {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 8px; font-size: 0.88rem; cursor: pointer;
+    }
+    button.active { background: var(--accent); color: #0b1220; border-color: var(--accent); font-weight: 700; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .stat-label { font-size: 0.78rem; color: var(--muted); }
+    .stat-value { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
+    .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; text-align: right; font-size: 0.86rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { background: #101929; color: var(--muted); }
+    tbody tr:hover { background: #1c2c46; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; display: inline-block; }
+    .badge.ENTRY { background: rgba(34,197,94,0.2); color: var(--entry); }
+    .badge.PREP { background: rgba(245,158,11,0.2); color: var(--prep); }
+    .badge.SWEEP { background: rgba(167,139,250,0.2); color: var(--sweep); }
+    .badge.EXIT { background: rgba(239,68,68,0.2); color: var(--exit); }
+    .badge.WAIT { background: rgba(148,163,184,0.18); color: var(--muted); }
+    .pos { color: var(--entry); }
+    .neg { color: var(--exit); }
+    .tv-btn { background: #1d4ed8; border-color: #2563eb; color: #fff; padding: 4px 8px; font-size: 0.78rem; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>TURKI Sweep-FVG Radar</h1>
+        <div class="meta" id="updatedAt">جاري تحميل البيانات...</div>
+      </div>
+      <div class="controls">
+        <button id="btnSA" class="active" onclick="setMarket('SA')">السوق السعودي (تداول)</button>
+        <button id="btnUS" onclick="setMarket('US')">السوق الأمريكي (US)</button>
+        <button onclick="loadSignals()">تحديث</button>
+      </div>
+    </header>
+
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="ابحث بالرمز أو الاسم..." oninput="render()" />
+      <select id="stageFilter" onchange="render()">
+        <option value="ALL">كل الحالات</option>
+        <option value="ENTRY">إشارة دخول (ENTRY)</option>
+        <option value="PREP">تجهيز (PREP)</option>
+        <option value="SWEEP">سحب سيولة 4H (SWEEP)</option>
+        <option value="EXIT">خروج / كسر الوقف (EXIT)</option>
+      </select>
+    </div>
+
+    <div class="stats" id="statsBar"></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>السهم / الاسم</th>
+            <th>الحالة</th>
+            <th>السعر</th>
+            <th>التغير %</th>
+            <th>RVOL</th>
+            <th>سحب 4H</th>
+            <th>BOS 5m</th>
+            <th>منطقة FVG</th>
+            <th>الوقف</th>
+            <th>الهدف</th>
+            <th>R:R</th>
+            <th>الشارت</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let state = { market: 'SA', data: null };
+
+    function setMarket(m) {
+      state.market = m;
+      document.getElementById('btnSA').classList.toggle('active', m === 'SA');
+      document.getElementById('btnUS').classList.toggle('active', m === 'US');
+      render();
+    }
+
+    function openTV(sym, market) {
+      const tvSym = market === 'SA' ? `TADAWUL:${sym}` : sym;
+      window.open(`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym)}`, '_blank');
+    }
+
+    async function loadSignals() {
+      try {
+        const res = await fetch('signals.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        state.data = await res.json();
+        document.getElementById('updatedAt').textContent =
+          `الاستراتيجية: ${state.data.strategy || '4H Sweep + 5m BOS + FVG'} • آخر تحديث: ${state.data.updated_at}`;
+        render();
+      } catch (e) {
+        document.getElementById('updatedAt').textContent = 'تعذر تحميل signals.json — شغّل GitHub Actions أولاً.';
+      }
+    }
+
+    function render() {
+      if (!state.data) return;
+      const rowsAll = state.data[state.market] || [];
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const sf = document.getElementById('stageFilter').value;
+
+      const rows = rowsAll.filter(r => {
+        const hay = `${r.symbol} ${r.name_ar || ''}`.toLowerCase();
+        if (q && !hay.includes(q)) return false;
+        if (sf !== 'ALL' && r.stage !== sf) return false;
+        return true;
+      });
+
+      const entryN = rowsAll.filter(r => r.stage === 'ENTRY').length;
+      const prepN = rowsAll.filter(r => r.stage === 'PREP').length;
+      const sweepN = rowsAll.filter(r => r.stage === 'SWEEP').length;
+      const exitN = rowsAll.filter(r => r.stage === 'EXIT').length;
+
+      document.getElementById('statsBar').innerHTML = `
+        <div class="stat-card"><div class="stat-label">إشارة دخول (ENTRY)</div><div class="stat-value pos">${entryN}</div></div>
+        <div class="stat-card"><div class="stat-label">تجهيز (PREP)</div><div class="stat-value" style="color:var(--prep)">${prepN}</div></div>
+        <div class="stat-card"><div class="stat-label">سحب سيولة 4H</div><div class="stat-value" style="color:var(--sweep)">${sweepN}</div></div>
+        <div class="stat-card"><div class="stat-label">خروج / كسر وقف</div><div class="stat-value neg">${exitN}</div></div>
+      `;
+
+      document.getElementById('tbody').innerHTML = rows.map(r => {
+        const fvgTxt = r.fvg ? `${r.fvg.bottom} - ${r.fvg.top}` : '-';
+        const chgCls = r.change_pct >= 0 ? 'pos' : 'neg';
+        return `
+          <tr>
+            <td><strong>${r.symbol}</strong><div class="meta">${r.name_ar || ''}</div></td>
+            <td><span class="badge ${r.stage}">${r.stage_ar}</span></td>
+            <td dir="ltr">${r.price}</td>
+            <td class="${chgCls}" dir="ltr">${r.change_pct >= 0 ? '+' : ''}${r.change_pct}%</td>
+            <td dir="ltr">${r.rvol}x</td>
+            <td>${r.sweep_4h ? '✓' : '—'}</td>
+            <td>${r.bos_5m ? '✓' : '—'}</td>
+            <td dir="ltr">${fvgTxt}</td>
+            <td dir="ltr">${r.stop}</td>
+            <td dir="ltr">${r.target}</td>
+            <td dir="ltr">1:${r.rr}</td>
+            <td><button class="tv-btn" onclick="openTV('${r.symbol}', '${state.market}')">TV</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    loadSignals();
+  </script>
+</body>
+</html>
