@@ -9,6 +9,9 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
+STATE_FILE = "scan_state.json"
+COLD_REFRESH_EVERY = 3
+
 SA_NAMES = {
     "1120": "الراجحي",
     "2222": "أرامكو",
@@ -49,6 +52,29 @@ def load_watchlist(path: str = "watchlist.txt"):
     return (sa_syms or DEFAULT_SA), (us_syms or DEFAULT_US)
 
 
+def load_previous_state():
+    prev_rows = {}
+    cycle = 0
+    if os.path.exists("signals.json"):
+        try:
+            with open("signals.json", "r", encoding="utf-8") as f:
+                data = json.load(f)
+            for mkt in ("SA", "US"):
+                for r in data.get(mkt, []):
+                    key = f"{mkt}:{r['symbol']}"
+                    prev_rows[key] = r
+        except Exception:
+            pass
+    if os.path.exists(STATE_FILE):
+        try:
+            with open(STATE_FILE, "r", encoding="utf-8") as f:
+                st = json.load(f)
+                cycle = int(st.get("cycle", 0))
+        except Exception:
+            cycle = 0
+    return prev_rows, cycle
+
+
 def fetch_finnhub_quote(symbol: str, api_key: str):
     url = f"https://finnhub.io/api/v1/quote?symbol={urllib.parse.quote(symbol)}&token={urllib.parse.quote(api_key)}"
     req = urllib.request.Request(url, headers={"User-Agent": "TURKI-Sweep-FVG/1.0"})
@@ -59,7 +85,6 @@ def fetch_finnhub_quote(symbol: str, api_key: str):
         return {
             "price": round(float(c), 2),
             "change_pct": round(float(data.get("dp") or 0.0), 2),
-            "live_ts": int(data.get("t") or 0),
         }
     return None
 
@@ -67,8 +92,7 @@ def fetch_finnhub_quote(symbol: str, api_key: str):
 def find_pivots(df: pd.DataFrame, left: int = 3, right: int = 3):
     lows = df["Low"].values
     highs = df["High"].values
-    pivot_lows = []
-    pivot_highs = []
+    pivot_lows, pivot_highs = [], []
     for i in range(left, len(df) - right):
         win_l = lows[i - left : i + right + 1]
         win_h = highs[i - left : i + right + 1]
@@ -112,7 +136,7 @@ def compute_vwap(df: pd.DataFrame) -> float:
     return float((typical * vol).sum() / total_vol)
 
 
-def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
+def analyze_symbol(ticker: str, market: str, finnhub_key: str = "", priority_hot: bool = False):
     clean_sym = ticker.replace(".SR", "")
     name_ar = SA_NAMES.get(clean_sym, clean_sym)
 
@@ -224,6 +248,7 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
         stage_ar = "مراقبة"
         score = 20
 
+    is_hot = stage in ("ENTRY", "PREP", "EXIT")
     return {
         "symbol": clean_sym,
         "name_ar": name_ar,
@@ -231,6 +256,7 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
         "price": round(price, 2),
         "change_pct": round(chg_pct, 2),
         "price_source": price_source,
+        "priority_hot": is_hot or priority_hot,
         "rvol": rvol,
         "vwap_5m": round(vwap_5m, 2),
         "above_vwap": above_vwap,
@@ -311,15 +337,42 @@ def send_telegram_entries(rows, ts_utc: str):
 def main():
     sa_syms, us_syms = load_watchlist("watchlist.txt")
     finnhub_key = os.environ.get("FINNHUB_API_KEY", "").strip()
-    sa_rows, us_rows = [], []
+    prev_rows, prev_cycle = load_previous_state()
+    cycle = prev_cycle + 1
+    refresh_cold = (cycle % COLD_REFRESH_EVERY == 1) or (not prev_rows)
 
-    tasks = [(s, "SA") for s in sa_syms] + [(s, "US") for s in us_syms]
+    tasks = []
+    cached_results = {}
+
+    for mkt, syms in (("SA", sa_syms), ("US", us_syms)):
+        for sym in syms:
+            clean = sym.replace(".SR", "")
+            key = f"{mkt}:{clean}"
+            prev = prev_rows.get(key)
+            is_hot = bool(prev and prev.get("stage") in ("ENTRY", "PREP", "EXIT"))
+            if is_hot or refresh_cold or not prev:
+                tasks.append((sym, mkt, is_hot))
+            else:
+                prev_copy = dict(prev)
+                prev_copy["priority_hot"] = False
+                cached_results[key] = prev_copy
+
+    sa_rows, us_rows = [], []
+    for key, row in cached_results.items():
+        if row.get("market") == "SA":
+            sa_rows.append(row)
+        else:
+            us_rows.append(row)
+
     with ThreadPoolExecutor(max_workers=6) as ex:
         futures = {
-            ex.submit(analyze_symbol, sym, mkt, finnhub_key): (sym, mkt)
-            for sym, mkt in tasks
+            ex.submit(analyze_symbol, sym, mkt, finnhub_key, is_hot): (sym, mkt, is_hot)
+            for sym, mkt, is_hot in tasks
         }
         for fut in as_completed(futures):
+            sym, mkt, is_hot = futures[fut]
+            clean = sym.replace(".SR", "")
+            key = f"{mkt}:{clean}"
             try:
                 res = fut.result()
                 if res:
@@ -327,8 +380,19 @@ def main():
                         sa_rows.append(res)
                     else:
                         us_rows.append(res)
+                elif key in prev_rows:
+                    row = dict(prev_rows[key])
+                    if row.get("market") == "SA":
+                        sa_rows.append(row)
+                    else:
+                        us_rows.append(row)
             except Exception:
-                continue
+                if key in prev_rows:
+                    row = dict(prev_rows[key])
+                    if row.get("market") == "SA":
+                        sa_rows.append(row)
+                    else:
+                        us_rows.append(row)
 
     sa_rows.sort(key=lambda x: (x["score"], x["rr"]), reverse=True)
     us_rows.sort(key=lambda x: (x["score"], x["rr"]), reverse=True)
@@ -336,7 +400,9 @@ def main():
     ts_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     payload = {
         "updated_at": ts_utc,
-        "strategy": "4H Sweep + 5m BOS + FVG Retest (Live Parallel + Finnhub)",
+        "cycle": cycle,
+        "cold_refresh": refresh_cold,
+        "strategy": "4H Sweep + 5m BOS + FVG Retest (Tiered Hot/Cold Refresh)",
         "SA": sa_rows,
         "US": us_rows,
     }
@@ -344,10 +410,13 @@ def main():
     with open("signals.json", "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
 
+    with open(STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump({"cycle": cycle, "updated_at": ts_utc}, f, ensure_ascii=False, indent=2)
+
     all_rows = sa_rows + us_rows
     append_entry_history(all_rows, ts_utc, "signals_history.csv")
     send_telegram_entries(all_rows, ts_utc)
-    print(f"Saved signals.json -> SA: {len(sa_rows)}, US: {len(us_rows)}")
+    print(f"Cycle {cycle} (cold={refresh_cold}) -> scanned={len(tasks)}, SA={len(sa_rows)}, US={len(us_rows)}")
 
 
 if __name__ == "__main__":
