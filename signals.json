@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23 17:56 UTC",
+  "updated_at": "2026-12-23 18:31 UTC",
   "strategy": "4H Sweep + 5m BOS + FVG (Fast Live — No Stop/Target)",
   "SA": [
     {
@@ -213,57 +213,19 @@
   ],
   "US": [
     {
-      "symbol": "TSLA",
-      "name_ar": "TSLA",
-      "market": "US",
-      "price": 394.18,
-      "change_pct": 0.08,
-      "price_source": "yfinance",
-      "rvol": 0.34,
-      "sweep_4h": true,
-      "bos_5m": true,
-      "fvg": {
-        "bottom": 391.9099,
-        "top": 392.36,
-        "bars_ago": 4
-      },
-      "stage": "PREP",
-      "stage_ar": "تجهيز (انتظار عودة لـ FVG)",
-      "score": 72
-    },
-    {
-      "symbol": "GOOGL",
-      "name_ar": "GOOGL",
-      "market": "US",
-      "price": 288.81,
-      "change_pct": 0.06,
-      "price_source": "yfinance",
-      "rvol": 0.24,
-      "sweep_4h": true,
-      "bos_5m": true,
-      "fvg": {
-        "bottom": 288.195,
-        "top": 288.53,
-        "bars_ago": 3
-      },
-      "stage": "PREP",
-      "stage_ar": "تجهيز (انتظار عودة لـ FVG)",
-      "score": 72
-    },
-    {
       "symbol": "SMCI",
       "name_ar": "SMCI",
       "market": "US",
-      "price": 27.0,
-      "change_pct": 0.06,
+      "price": 27.17,
+      "change_pct": 0.09,
       "price_source": "yfinance",
-      "rvol": 0.2,
+      "rvol": 0.22,
       "sweep_4h": true,
       "bos_5m": true,
       "fvg": {
-        "bottom": 26.91,
-        "top": 26.97,
-        "bars_ago": 1
+        "bottom": 27.068,
+        "top": 27.145,
+        "bars_ago": 0
       },
       "stage": "PREP",
       "stage_ar": "تجهيز (انتظار عودة لـ FVG)",
@@ -273,54 +235,92 @@
       "symbol": "PLTR",
       "name_ar": "PLTR",
       "market": "US",
-      "price": 207.22,
-      "change_pct": 0.03,
+      "price": 207.71,
+      "change_pct": -0.01,
       "price_source": "yfinance",
-      "rvol": 0.1,
+      "rvol": 0.11,
       "sweep_4h": true,
-      "bos_5m": false,
+      "bos_5m": true,
       "fvg": {
         "bottom": 207.73,
         "top": 207.9195,
-        "bars_ago": 16
+        "bars_ago": 23
       },
-      "stage": "SWEEP",
-      "stage_ar": "سحب سيولة 4H مؤكد",
-      "score": 60
+      "stage": "PREP",
+      "stage_ar": "تجهيز (انتظار عودة لـ FVG)",
+      "score": 72
     },
     {
       "symbol": "CRWD",
       "name_ar": "CRWD",
       "market": "US",
-      "price": 255.85,
-      "change_pct": 0.04,
+      "price": 256.27,
+      "change_pct": 0.02,
       "price_source": "yfinance",
-      "rvol": 0.06,
+      "rvol": 0.2,
       "sweep_4h": true,
       "bos_5m": false,
       "fvg": {
         "bottom": 256.34,
         "top": 256.94,
-        "bars_ago": 19
+        "bars_ago": 26
       },
       "stage": "SWEEP",
       "stage_ar": "سحب سيولة 4H مؤكد",
       "score": 60
     },
     {
-      "symbol": "NVDA",
-      "name_ar": "NVDA",
+      "symbol": "GOOGL",
+      "name_ar": "GOOGL",
       "market": "US",
-      "price": 137.56,
-      "change_pct": -0.06,
+      "price": 288.76,
+      "change_pct": -0.0,
       "price_source": "yfinance",
-      "rvol": 0.29,
-      "sweep_4h": false,
-      "bos_5m": true,
+      "rvol": 0.16,
+      "sweep_4h": true,
+      "bos_5m": false,
       "fvg": {
-        "bottom": 137.12,
-        "top": 137.795,
-        "bars_ago": 2
+        "bottom": 288.195,
+        "top": 288.53,
+        "bars_ago": 10
+      },
+      "stage": "SWEEP",
+      "stage_ar": "سحب سيولة 4H مؤكد",
+      "score": 60
+    },
+    {
+      "symbol": "TSLA",
+      "name_ar": "TSLA",
+      "market": "US",
+      "price": 393.9,
+      "change_pct": -0.01,
+      "price_source": "yfinance",
+      "rvol": 0.09,
+      "sweep_4h": true,
+      "bos_5m": false,
+      "fvg": {
+        "bottom": 391.9099,
+        "top": 392.36,
+        "bars_ago": 11
+      },
+      "stage": "SWEEP",
+      "stage_ar": "سحب سيولة 4H مؤكد",
+      "score": 60
+    },
+    {
+      "symbol": "WFF",
+      "name_ar": "WFF",
+      "market": "US",
+      "price": 0.5,
+      "change_pct": 0.3,
+      "price_source": "yfinance",
+      "rvol": 0.65,
+      "sweep_4h": false,
+      "bos_5m": false,
+      "fvg": {
+        "bottom": 0.4951,
+        "top": 0.499,
+        "bars_ago": 0
       },
       "stage": "WAIT",
       "stage_ar": "مراقبة",
@@ -330,8 +330,8 @@
       "symbol": "AMZN",
       "name_ar": "AMZN",
       "market": "US",
-      "price": 271.75,
-      "change_pct": 0.03,
+      "price": 271.99,
+      "change_pct": 0.01,
       "price_source": "yfinance",
       "rvol": 0.28,
       "sweep_4h": false,
@@ -339,79 +339,7 @@
       "fvg": {
         "bottom": 271.4,
         "top": 271.635,
-        "bars_ago": 3
-      },
-      "stage": "WAIT",
-      "stage_ar": "مراقبة",
-      "score": 20
-    },
-    {
-      "symbol": "AAPL",
-      "name_ar": "AAPL",
-      "market": "US",
-      "price": 341.86,
-      "change_pct": 0.0,
-      "price_source": "yfinance",
-      "rvol": 0.22,
-      "sweep_4h": false,
-      "bos_5m": false,
-      "fvg": null,
-      "stage": "WAIT",
-      "stage_ar": "مراقبة",
-      "score": 20
-    },
-    {
-      "symbol": "WFF",
-      "name_ar": "WFF",
-      "market": "US",
-      "price": 0.5,
-      "change_pct": 0.0,
-      "price_source": "yfinance",
-      "rvol": 0.21,
-      "sweep_4h": false,
-      "bos_5m": false,
-      "fvg": {
-        "bottom": 0.4952,
-        "top": 0.5,
-        "bars_ago": 12
-      },
-      "stage": "WAIT",
-      "stage_ar": "مراقبة",
-      "score": 20
-    },
-    {
-      "symbol": "MSFT",
-      "name_ar": "MSFT",
-      "market": "US",
-      "price": 458.18,
-      "change_pct": 0.02,
-      "price_source": "yfinance",
-      "rvol": 0.16,
-      "sweep_4h": false,
-      "bos_5m": true,
-      "fvg": {
-        "bottom": 456.4,
-        "top": 456.6801,
-        "bars_ago": 19
-      },
-      "stage": "WAIT",
-      "stage_ar": "مراقبة",
-      "score": 20
-    },
-    {
-      "symbol": "MSTR",
-      "name_ar": "MSTR",
-      "market": "US",
-      "price": 60.29,
-      "change_pct": -0.27,
-      "price_source": "yfinance",
-      "rvol": 0.16,
-      "sweep_4h": false,
-      "bos_5m": false,
-      "fvg": {
-        "bottom": 60.275,
-        "top": 60.4101,
-        "bars_ago": 2
+        "bars_ago": 10
       },
       "stage": "WAIT",
       "stage_ar": "مراقبة",
@@ -421,16 +349,54 @@
       "symbol": "AMD",
       "name_ar": "AMD",
       "market": "US",
-      "price": 476.22,
-      "change_pct": 0.0,
+      "price": 479.02,
+      "change_pct": 0.06,
       "price_source": "yfinance",
-      "rvol": 0.14,
+      "rvol": 0.26,
       "sweep_4h": false,
       "bos_5m": true,
       "fvg": {
-        "bottom": 475.82,
-        "top": 476.3,
-        "bars_ago": 2
+        "bottom": 476.58,
+        "top": 476.97,
+        "bars_ago": 5
+      },
+      "stage": "WAIT",
+      "stage_ar": "مراقبة",
+      "score": 20
+    },
+    {
+      "symbol": "MSTR",
+      "name_ar": "MSTR",
+      "market": "US",
+      "price": 60.83,
+      "change_pct": 0.07,
+      "price_source": "yfinance",
+      "rvol": 0.24,
+      "sweep_4h": false,
+      "bos_5m": false,
+      "fvg": {
+        "bottom": 60.635,
+        "top": 60.78,
+        "bars_ago": 0
+      },
+      "stage": "WAIT",
+      "stage_ar": "مراقبة",
+      "score": 20
+    },
+    {
+      "symbol": "NVDA",
+      "name_ar": "NVDA",
+      "market": "US",
+      "price": 138.82,
+      "change_pct": 0.14,
+      "price_source": "yfinance",
+      "rvol": 0.2,
+      "sweep_4h": false,
+      "bos_5m": false,
+      "fvg": {
+        "bottom": 138.06,
+        "top": 138.955,
+        "bars_ago": 5
       },
       "stage": "WAIT",
       "stage_ar": "مراقبة",
@@ -440,16 +406,16 @@
       "symbol": "META",
       "name_ar": "META",
       "market": "US",
-      "price": 731.65,
+      "price": 729.85,
       "change_pct": 0.01,
       "price_source": "yfinance",
-      "rvol": 0.11,
+      "rvol": 0.2,
       "sweep_4h": false,
-      "bos_5m": true,
+      "bos_5m": false,
       "fvg": {
         "bottom": 730.49,
         "top": 731.2701,
-        "bars_ago": 4
+        "bars_ago": 11
       },
       "stage": "WAIT",
       "stage_ar": "مراقبة",
@@ -459,10 +425,10 @@
       "symbol": "AVGO",
       "name_ar": "AVGO",
       "market": "US",
-      "price": 395.58,
-      "change_pct": -0.03,
+      "price": 396.13,
+      "change_pct": 0.05,
       "price_source": "yfinance",
-      "rvol": 0.02,
+      "rvol": 0.19,
       "sweep_4h": false,
       "bos_5m": false,
       "fvg": null,
@@ -471,19 +437,34 @@
       "score": 20
     },
     {
-      "symbol": "INUV",
-      "name_ar": "INUV",
+      "symbol": "AAPL",
+      "name_ar": "AAPL",
       "market": "US",
-      "price": 0.19,
-      "change_pct": 1.86,
+      "price": 342.4,
+      "change_pct": 0.02,
       "price_source": "yfinance",
-      "rvol": 0.0,
+      "rvol": 0.15,
+      "sweep_4h": false,
+      "bos_5m": true,
+      "fvg": null,
+      "stage": "WAIT",
+      "stage_ar": "مراقبة",
+      "score": 20
+    },
+    {
+      "symbol": "MSFT",
+      "name_ar": "MSFT",
+      "market": "US",
+      "price": 458.38,
+      "change_pct": -0.05,
+      "price_source": "yfinance",
+      "rvol": 0.15,
       "sweep_4h": false,
       "bos_5m": false,
       "fvg": {
-        "bottom": 0.1876,
-        "top": 0.1883,
-        "bars_ago": 1
+        "bottom": 456.4,
+        "top": 456.6801,
+        "bars_ago": 26
       },
       "stage": "WAIT",
       "stage_ar": "مراقبة",
@@ -493,16 +474,35 @@
       "symbol": "YMAT",
       "name_ar": "YMAT",
       "market": "US",
-      "price": 1.11,
-      "change_pct": -0.29,
+      "price": 1.13,
+      "change_pct": -0.34,
+      "price_source": "yfinance",
+      "rvol": 0.0,
+      "sweep_4h": false,
+      "bos_5m": true,
+      "fvg": {
+        "bottom": 1.13,
+        "top": 1.135,
+        "bars_ago": 0
+      },
+      "stage": "WAIT",
+      "stage_ar": "مراقبة",
+      "score": 20
+    },
+    {
+      "symbol": "INUV",
+      "name_ar": "INUV",
+      "market": "US",
+      "price": 0.19,
+      "change_pct": -2.29,
       "price_source": "yfinance",
       "rvol": 0.0,
       "sweep_4h": false,
       "bos_5m": false,
       "fvg": {
-        "bottom": 1.11,
-        "top": 1.12,
-        "bars_ago": 5
+        "bottom": 0.1824,
+        "top": 0.188,
+        "bars_ago": 17
       },
       "stage": "WAIT",
       "stage_ar": "مراقبة",
