@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TURKI Sweep-FVG Radar — رادار سحب السيولة و FVG</title>
-  <script type="text/javascript" src="https://me.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=DwfDBjJf4mdIZ_BXc2TJ8CDBgI-TF9TTgjD9E3Zqs41njQVxWZbzu82DgP-VKv4JNgo4vnruWkeZBTdzuvXAl22KUhRl02kv-7Yin4l5g1twp7YXsprjk6oKVzSjF9AJHd_Zf6t5B8waH-MLE06uY1hH7b8suK470SFziU7A1E5S9-tDjru-y3iQKcXEoMVNMFl7imw2zRj3dAiQue1AacDBrQTXXxQsCt0BGbOTA1bWOYDI9h2jTas-q4OuY2Q5AnWU5NrUQXLzkzayRQiW2_TnoM7uZ-eP1Mt7sbfZmMyD4SIZBIEdFMatbQ8fPJ_L" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://me.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pCbU16azVORGs1TldKa1pEbGlOamxoTURBd05qWXpOVEE0TUdRd1lqYzJZakF5TWpkaVpqSXpPR0V4WW1FMk9HSVNDeElIRVB5VXVMLXlEQmdCJmZpbGVuYW1lPWluZGV4Lmh0bWwmb3BpPTEwMzEzNTA1MA"/><style>
+  <script type="text/javascript" src="https://me.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=yzhJgej8eRzajBSzyr_dsWK527AZdqc6sHUnKjYHWoTVDCxoWjAVMgjuZMfFy3DlHqMojEcBk6jY8hbf2VXVG_5PDyeEmqDZv28_L45x1Et-vnRxX8xtlklfrW2lCM1hqO6SxyNXtMEmZzEmEFfXLF3rUEL9J1o7NX80ISzVQKhmUD-GF_UI2a6rjzsgkIXW-36xIs6J0j7taZt1YEQ_rKIFbb8gC3CgFTIwXj7zxK4cFSEqo5VdYkZaWdnWGY8RX6K4LWDiMhdfdwRz_bGeMu9XDvutVytLOXebR3Jp8Y7RtOvqJCaCIRUSugs0AX3t" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://me.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pCbE1qSmxPVEU0T0daaFlUVTVZbUpqTURBd05qWXpOVEJqTWpBd09EaG1aakF5TWpkaVpXVmtNamt3WlRCak5ESVNDeElIRVB5VXVMLXlEQmdCJmZpbGVuYW1lPWluZGV4LXY1Lmh0bWwmb3BpPTEwMzEzNTA1MA"/><style>
     :root {
       --bg: #0b1220;
       --card: #152033;
@@ -15,7 +15,6 @@
       --entry: #22c55e;
       --prep: #f59e0b;
       --sweep: #a78bfa;
-      --exit: #ef4444;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
@@ -43,12 +42,10 @@
     .badge.ENTRY { background: rgba(34,197,94,0.2); color: var(--entry); }
     .badge.PREP { background: rgba(245,158,11,0.2); color: var(--prep); }
     .badge.SWEEP { background: rgba(167,139,250,0.2); color: var(--sweep); }
-    .badge.EXIT { background: rgba(239,68,68,0.2); color: var(--exit); }
     .badge.WAIT { background: rgba(148,163,184,0.18); color: var(--muted); }
     .pos { color: var(--entry); }
-    .neg { color: var(--exit); }
+    .neg { color: #ef4444; }
     .live-tag { color: var(--entry); font-size: 0.72rem; margin-right: 4px; font-weight: 700; }
-    .hot-tag { color: var(--prep); font-size: 0.72rem; margin-right: 4px; font-weight: 700; }
     .tv-btn { background: #1d4ed8; border-color: #2563eb; color: #fff; padding: 4px 8px; font-size: 0.78rem; border-radius: 6px; }
   </style>
 </head>
@@ -63,7 +60,7 @@
         <button id="btnSA" onclick="setMarket('SA')">السوق السعودي (تداول)</button>
         <button id="btnUS" onclick="setMarket('US')">السوق الأمريكي (US)</button>
         <button id="btnSound" class="active" onclick="toggleSound()">الصوت: مفعّل</button>
-        <button onclick="playBeep('ENTRY')">اختبار صوت</button>
+        <button onclick="playBeep()">اختبار صوت</button>
         <button id="btnAuto" class="active" onclick="toggleAuto()">تحديث تلقائي: 30ث</button>
         <button onclick="loadSignals()">تحديث الآن</button>
       </div>
@@ -76,8 +73,8 @@
         <option value="ENTRY">إشارة دخول (ENTRY)</option>
         <option value="PREP">تجهيز (PREP)</option>
         <option value="SWEEP">سحب سيولة 4H (SWEEP)</option>
-        <option value="EXIT">خروج / كسر الوقف (EXIT)</option>
       </select>
+      <input type="password" id="fhKeyInput" placeholder="Finnhub Key (اختياري لأسعار US اللحظية)" onchange="saveFhKey()" />
     </div>
 
     <div class="stats" id="statsBar"></div>
@@ -94,9 +91,6 @@
             <th>سحب 4H</th>
             <th>BOS 5m</th>
             <th>منطقة FVG</th>
-            <th>الوقف</th>
-            <th>الهدف</th>
-            <th>R:R</th>
             <th>الشارت</th>
           </tr>
         </thead>
@@ -126,6 +120,17 @@
       initializedSignals: false
     };
 
+    try {
+      const savedKey = localStorage.getItem('turki_fh_key') || '';
+      if (savedKey) document.getElementById('fhKeyInput').value = savedKey;
+    } catch (e) {}
+
+    function saveFhKey() {
+      const val = (document.getElementById('fhKeyInput').value || '').trim();
+      try { localStorage.setItem('turki_fh_key', val); } catch (e) {}
+      if (val && state.market === 'US') loadSignals();
+    }
+
     function syncMarketButtons() {
       document.getElementById('btnSA').classList.toggle('active', state.market === 'SA');
       document.getElementById('btnUS').classList.toggle('active', state.market === 'US');
@@ -146,16 +151,15 @@
       btn.classList.toggle('active', state.sound);
     }
 
-    function playBeep(kind = 'ENTRY') {
-      if (!state.sound && kind !== 'TEST') return;
+    function playBeep() {
+      if (!state.sound) return;
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         const ctx = new AudioCtx();
-        const notes = kind === 'EXIT' ? [440, 330] : [660, 880, 1046];
-        notes.forEach((freq, idx) => {
+        [660, 880, 1046].forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          osc.type = kind === 'EXIT' ? 'sawtooth' : 'triangle';
+          osc.type = 'triangle';
           osc.frequency.value = freq;
           const t0 = ctx.currentTime + idx * 0.12;
           gain.gain.setValueAtTime(0.001, t0);
@@ -188,6 +192,24 @@
       state.timer = setInterval(() => { if (!document.hidden) loadSignals(); }, 30000);
     }
 
+    async function refreshUSLiveQuotes() {
+      let key = '';
+      try { key = (localStorage.getItem('turki_fh_key') || '').trim(); } catch (e) {}
+      if (!key || !state.data || !Array.isArray(state.data.US)) return;
+      await Promise.all(state.data.US.map(async (r) => {
+        try {
+          const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(r.symbol)}&token=${encodeURIComponent(key)}`);
+          if (!res.ok) return;
+          const q = await res.json();
+          if (typeof q.c === 'number' && q.c > 0) {
+            r.price = Number(q.c.toFixed(2));
+            if (typeof q.dp === 'number') r.change_pct = Number(q.dp.toFixed(2));
+            r.price_source = 'finnhub_live';
+          }
+        } catch (e) {}
+      }));
+    }
+
     function checkNewAlerts(payload) {
       const all = [
         ...(payload.SA || []).map(r => ({ ...r, m: 'SA' })),
@@ -195,23 +217,17 @@
       ];
       const currentKeys = new Set();
       let newEntry = false;
-      let newExit = false;
 
       for (const r of all) {
-        if (r.stage === 'ENTRY' || r.stage === 'EXIT') {
-          const key = `${r.m}:${r.symbol}:${r.stage}`;
+        if (r.stage === 'ENTRY') {
+          const key = `${r.m}:${r.symbol}:ENTRY`;
           currentKeys.add(key);
-          if (state.initializedSignals && !state.seenSignals.has(key)) {
-            if (r.stage === 'ENTRY') newEntry = true;
-            if (r.stage === 'EXIT') newExit = true;
-          }
+          if (state.initializedSignals && !state.seenSignals.has(key)) newEntry = true;
         }
       }
       state.seenSignals = currentKeys;
       state.initializedSignals = true;
-
-      if (newEntry) playBeep('ENTRY');
-      else if (newExit) playBeep('EXIT');
+      if (newEntry) playBeep();
     }
 
     async function loadSignals() {
@@ -219,6 +235,7 @@
         const res = await fetch('signals.json?t=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         state.data = await res.json();
+        await refreshUSLiveQuotes();
         checkNewAlerts(state.data);
         const localTime = new Date().toLocaleTimeString('ar-SA');
         document.getElementById('updatedAt').textContent =
@@ -245,24 +262,21 @@
       const entryN = rowsAll.filter(r => r.stage === 'ENTRY').length;
       const prepN = rowsAll.filter(r => r.stage === 'PREP').length;
       const sweepN = rowsAll.filter(r => r.stage === 'SWEEP').length;
-      const exitN = rowsAll.filter(r => r.stage === 'EXIT').length;
 
       document.getElementById('statsBar').innerHTML = `
         <div class="stat-card"><div class="stat-label">إشارة دخول (ENTRY)</div><div class="stat-value pos">${entryN}</div></div>
         <div class="stat-card"><div class="stat-label">تجهيز (PREP)</div><div class="stat-value" style="color:var(--prep)">${prepN}</div></div>
         <div class="stat-card"><div class="stat-label">سحب سيولة 4H</div><div class="stat-value" style="color:var(--sweep)">${sweepN}</div></div>
-        <div class="stat-card"><div class="stat-label">خروج / كسر وقف</div><div class="stat-value neg">${exitN}</div></div>
       `;
 
       document.getElementById('tbody').innerHTML = rows.map(r => {
         const fvgTxt = r.fvg ? `${r.fvg.bottom} - ${r.fvg.top}` : '-';
         const chgCls = r.change_pct >= 0 ? 'pos' : 'neg';
         const liveBadge = r.price_source === 'finnhub_live' ? '<span class="live-tag">● مباشر</span>' : '';
-        const hotBadge = r.priority_hot ? '<span class="hot-tag">⚡ أولوية</span>' : '';
-        const rowCls = (r.stage === 'ENTRY' || r.stage === 'EXIT') ? 'hot-row' : '';
+        const rowCls = r.stage === 'ENTRY' ? 'hot-row' : '';
         return `
           <tr class="${rowCls}">
-            <td><strong>${r.symbol}</strong>${hotBadge}<div class="meta">${r.name_ar || ''}</div></td>
+            <td><strong>${r.symbol}</strong><div class="meta">${r.name_ar || ''}</div></td>
             <td><span class="badge ${r.stage}">${r.stage_ar}</span></td>
             <td dir="ltr">${r.price}${liveBadge}</td>
             <td class="${chgCls}" dir="ltr">${r.change_pct >= 0 ? '+' : ''}${r.change_pct}%</td>
@@ -270,9 +284,6 @@
             <td>${r.sweep_4h ? '✓' : '—'}</td>
             <td>${r.bos_5m ? '✓' : '—'}</td>
             <td dir="ltr">${fvgTxt}</td>
-            <td dir="ltr">${r.stop}</td>
-            <td dir="ltr">${r.target}</td>
-            <td dir="ltr">1:${r.rr}</td>
             <td><button class="tv-btn" onclick="openTV('${r.symbol}', '${state.market}')">TV</button></td>
           </tr>
         `;

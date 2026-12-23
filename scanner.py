@@ -9,9 +9,6 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-STATE_FILE = "scan_state.json"
-COLD_REFRESH_EVERY = 3
-
 SA_NAMES = {
     "1120": "الراجحي",
     "2222": "أرامكو",
@@ -52,29 +49,6 @@ def load_watchlist(path: str = "watchlist.txt"):
     return (sa_syms or DEFAULT_SA), (us_syms or DEFAULT_US)
 
 
-def load_previous_state():
-    prev_rows = {}
-    cycle = 0
-    if os.path.exists("signals.json"):
-        try:
-            with open("signals.json", "r", encoding="utf-8") as f:
-                data = json.load(f)
-            for mkt in ("SA", "US"):
-                for r in data.get(mkt, []):
-                    key = f"{mkt}:{r['symbol']}"
-                    prev_rows[key] = r
-        except Exception:
-            pass
-    if os.path.exists(STATE_FILE):
-        try:
-            with open(STATE_FILE, "r", encoding="utf-8") as f:
-                st = json.load(f)
-                cycle = int(st.get("cycle", 0))
-        except Exception:
-            cycle = 0
-    return prev_rows, cycle
-
-
 def fetch_finnhub_quote(symbol: str, api_key: str):
     url = f"https://finnhub.io/api/v1/quote?symbol={urllib.parse.quote(symbol)}&token={urllib.parse.quote(api_key)}"
     req = urllib.request.Request(url, headers={"User-Agent": "TURKI-Sweep-FVG/1.0"})
@@ -89,7 +63,7 @@ def fetch_finnhub_quote(symbol: str, api_key: str):
     return None
 
 
-def find_pivots(df: pd.DataFrame, left: int = 3, right: int = 3):
+def find_pivots(df: pd.DataFrame, left: int = 2, right: int = 2):
     lows = df["Low"].values
     highs = df["High"].values
     pivot_lows, pivot_highs = [], []
@@ -120,8 +94,6 @@ def detect_fvg_bull(df: pd.DataFrame, max_age_bars: int = 32):
                 return {
                     "bottom": round(high_prev2, 4),
                     "top": round(low_curr, 4),
-                    "mid": round((high_prev2 + low_curr) / 2.0, 4),
-                    "bar_idx": int(i),
                     "bars_ago": int(n - 1 - i),
                 }
     return None
@@ -136,7 +108,7 @@ def compute_vwap(df: pd.DataFrame) -> float:
     return float((typical * vol).sum() / total_vol)
 
 
-def analyze_symbol(ticker: str, market: str, finnhub_key: str = "", priority_hot: bool = False):
+def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
     clean_sym = ticker.replace(".SR", "")
     name_ar = SA_NAMES.get(clean_sym, clean_sym)
 
@@ -182,10 +154,7 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = "", priority_hot
         except Exception:
             pass
 
-    day_open = float(df_5m["Open"].iloc[0])
-    gap_pct = abs((price - day_open) / day_open * 100.0) if day_open > 0 else 0.0
-    gap_guard_ok = gap_pct <= 8.0
-
+    # مؤشرات الاتجاه والسيولة
     ema50_4h = float(df_4h["Close"].ewm(span=min(50, len(df_4h)), adjust=False).mean().iloc[-1])
     trend_4h_ok = price >= ema50_4h * 0.94
 
@@ -197,19 +166,20 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = "", priority_hot
     rvol = round(curr_vol / avg_vol, 2) if avg_vol > 0 else 0.0
     rvol_ok = rvol >= 1.2
 
-    p_lows, p_highs = find_pivots(df_4h.iloc[:-1], left=2, right=2)
+    # 1) سحب السيولة على 4H (آخر 8 شمعات)
+    p_lows, _ = find_pivots(df_4h.iloc[:-1], left=2, right=2)
     ref_low = p_lows[-1][1] if p_lows else float(df_4h["Low"].iloc[-12:-1].min())
-    ref_high = p_highs[-1][1] if p_highs else float(df_4h["High"].iloc[-12:-1].max())
-
     recent_4h = df_4h.iloc[-8:]
     swept_low = float(recent_4h["Low"].min()) < ref_low
     closed_above_low = float(df_4h["Close"].iloc[-1]) > ref_low
     sweep_confirmed = bool(swept_low and closed_above_low)
 
+    # 2) تحول الهيكل (BOS) على 5m
     _, p5_highs = find_pivots(df_5m.iloc[:-2], left=2, right=2)
     last_minor_high = p5_highs[-1][1] if p5_highs else float(df_5m["High"].iloc[-12:-2].max())
     bos_5m = bool(price > last_minor_high)
 
+    # 3) فجوة القيمة العادلة (FVG) صاعدة على 5m
     fvg = detect_fvg_bull(df_5m.tail(45), max_age_bars=32)
     in_fvg = False
     retest_ok = False
@@ -218,20 +188,10 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = "", priority_hot
         recent_low_5m = float(df_5m["Low"].tail(6).min())
         retest_ok = recent_low_5m <= fvg["top"] and price >= fvg["bottom"]
 
-    stop = round(min(ref_low, fvg["bottom"] if fvg else ref_low) * 0.995, 2)
-    target = round(ref_high * 0.998, 2) if ref_high > price else round(price * 1.03, 2)
-    risk = max(price - stop, 0.0001)
-    reward = max(target - price, 0.0)
-    rr = round(reward / risk, 2) if risk > 0 else 0.0
+    # تقييم الحالة مباشرة بدون حساب وقف أو هدف أو R:R
+    quality_pass = bool(trend_4h_ok and above_vwap and rvol_ok)
 
-    invalidated = price < stop
-    quality_pass = bool(gap_guard_ok and trend_4h_ok and above_vwap and rvol_ok)
-
-    if invalidated:
-        stage = "EXIT"
-        stage_ar = "خروج / كسر الوقف"
-        score = 0
-    elif sweep_confirmed and bos_5m and fvg and (in_fvg or retest_ok) and quality_pass and rr >= 1.1:
+    if sweep_confirmed and bos_5m and fvg and (in_fvg or retest_ok) and quality_pass:
         stage = "ENTRY"
         stage_ar = "إشارة دخول (FVG + RVOL/VWAP)"
         score = 98
@@ -248,7 +208,6 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = "", priority_hot
         stage_ar = "مراقبة"
         score = 20
 
-    is_hot = stage in ("ENTRY", "PREP", "EXIT")
     return {
         "symbol": clean_sym,
         "name_ar": name_ar,
@@ -256,23 +215,13 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = "", priority_hot
         "price": round(price, 2),
         "change_pct": round(chg_pct, 2),
         "price_source": price_source,
-        "priority_hot": is_hot or priority_hot,
         "rvol": rvol,
-        "vwap_5m": round(vwap_5m, 2),
-        "above_vwap": above_vwap,
-        "trend_4h_ok": trend_4h_ok,
-        "gap_guard_ok": gap_guard_ok,
+        "sweep_4h": sweep_confirmed,
+        "bos_5m": bos_5m,
+        "fvg": fvg,
         "stage": stage,
         "stage_ar": stage_ar,
         "score": score,
-        "sweep_4h": sweep_confirmed,
-        "ref_low_4h": round(ref_low, 2),
-        "ref_high_4h": round(ref_high, 2),
-        "bos_5m": bos_5m,
-        "fvg": fvg,
-        "stop": stop,
-        "target": target,
-        "rr": rr,
     }
 
 
@@ -281,10 +230,7 @@ def append_entry_history(rows, ts_utc: str, path: str = "signals_history.csv"):
     if not entries:
         return
     file_exists = os.path.exists(path)
-    fields = [
-        "ts_utc", "market", "symbol", "name_ar", "price",
-        "rvol", "vwap_5m", "stop", "target", "rr", "score"
-    ]
+    fields = ["ts_utc", "market", "symbol", "name_ar", "price", "rvol", "score"]
     with open(path, "a", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields)
         if not file_exists:
@@ -297,10 +243,6 @@ def append_entry_history(rows, ts_utc: str, path: str = "signals_history.csv"):
                 "name_ar": r["name_ar"],
                 "price": r["price"],
                 "rvol": r["rvol"],
-                "vwap_5m": r["vwap_5m"],
-                "stop": r["stop"],
-                "target": r["target"],
-                "rr": r["rr"],
                 "score": r["score"],
             })
 
@@ -316,7 +258,7 @@ def send_telegram_entries(rows, ts_utc: str):
     lines = [f"🚨 <b>TURKI Sweep-FVG ENTRY</b> ({ts_utc})"]
     for r in entries:
         lines.append(
-            f"• <b>{r['symbol']}</b> [{r['market']}] — سعر {r['price']} | وقف {r['stop']} | هدف {r['target']} | RVOL {r['rvol']}x | R:R 1:{r['rr']}"
+            f"• <b>{r['symbol']}</b> [{r['market']}] — سعر {r['price']} | RVOL {r['rvol']}x"
         )
     msg = "\n".join(lines)
     url = f"https://api.telegram.org/bot{token}/sendMessage"
@@ -337,42 +279,15 @@ def send_telegram_entries(rows, ts_utc: str):
 def main():
     sa_syms, us_syms = load_watchlist("watchlist.txt")
     finnhub_key = os.environ.get("FINNHUB_API_KEY", "").strip()
-    prev_rows, prev_cycle = load_previous_state()
-    cycle = prev_cycle + 1
-    refresh_cold = (cycle % COLD_REFRESH_EVERY == 1) or (not prev_rows)
-
-    tasks = []
-    cached_results = {}
-
-    for mkt, syms in (("SA", sa_syms), ("US", us_syms)):
-        for sym in syms:
-            clean = sym.replace(".SR", "")
-            key = f"{mkt}:{clean}"
-            prev = prev_rows.get(key)
-            is_hot = bool(prev and prev.get("stage") in ("ENTRY", "PREP", "EXIT"))
-            if is_hot or refresh_cold or not prev:
-                tasks.append((sym, mkt, is_hot))
-            else:
-                prev_copy = dict(prev)
-                prev_copy["priority_hot"] = False
-                cached_results[key] = prev_copy
-
     sa_rows, us_rows = [], []
-    for key, row in cached_results.items():
-        if row.get("market") == "SA":
-            sa_rows.append(row)
-        else:
-            us_rows.append(row)
 
-    with ThreadPoolExecutor(max_workers=6) as ex:
+    tasks = [(s, "SA") for s in sa_syms] + [(s, "US") for s in us_syms]
+    with ThreadPoolExecutor(max_workers=8) as ex:
         futures = {
-            ex.submit(analyze_symbol, sym, mkt, finnhub_key, is_hot): (sym, mkt, is_hot)
-            for sym, mkt, is_hot in tasks
+            ex.submit(analyze_symbol, sym, mkt, finnhub_key): (sym, mkt)
+            for sym, mkt in tasks
         }
         for fut in as_completed(futures):
-            sym, mkt, is_hot = futures[fut]
-            clean = sym.replace(".SR", "")
-            key = f"{mkt}:{clean}"
             try:
                 res = fut.result()
                 if res:
@@ -380,29 +295,16 @@ def main():
                         sa_rows.append(res)
                     else:
                         us_rows.append(res)
-                elif key in prev_rows:
-                    row = dict(prev_rows[key])
-                    if row.get("market") == "SA":
-                        sa_rows.append(row)
-                    else:
-                        us_rows.append(row)
             except Exception:
-                if key in prev_rows:
-                    row = dict(prev_rows[key])
-                    if row.get("market") == "SA":
-                        sa_rows.append(row)
-                    else:
-                        us_rows.append(row)
+                continue
 
-    sa_rows.sort(key=lambda x: (x["score"], x["rr"]), reverse=True)
-    us_rows.sort(key=lambda x: (x["score"], x["rr"]), reverse=True)
+    sa_rows.sort(key=lambda x: (x["score"], x["rvol"]), reverse=True)
+    us_rows.sort(key=lambda x: (x["score"], x["rvol"]), reverse=True)
 
     ts_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     payload = {
         "updated_at": ts_utc,
-        "cycle": cycle,
-        "cold_refresh": refresh_cold,
-        "strategy": "4H Sweep + 5m BOS + FVG Retest (Tiered Hot/Cold Refresh)",
+        "strategy": "4H Sweep + 5m BOS + FVG (Fast Live — No Stop/Target)",
         "SA": sa_rows,
         "US": us_rows,
     }
@@ -410,13 +312,10 @@ def main():
     with open("signals.json", "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
 
-    with open(STATE_FILE, "w", encoding="utf-8") as f:
-        json.dump({"cycle": cycle, "updated_at": ts_utc}, f, ensure_ascii=False, indent=2)
-
     all_rows = sa_rows + us_rows
     append_entry_history(all_rows, ts_utc, "signals_history.csv")
     send_telegram_entries(all_rows, ts_utc)
-    print(f"Cycle {cycle} (cold={refresh_cold}) -> scanned={len(tasks)}, SA={len(sa_rows)}, US={len(us_rows)}")
+    print(f"Saved signals.json -> SA: {len(sa_rows)}, US: {len(us_rows)}")
 
 
 if __name__ == "__main__":
