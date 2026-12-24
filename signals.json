@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24 13:40 UTC",
+  "updated_at": "2026-12-24 14:09 UTC",
   "strategy": "MTF 4h Zone (48h) + 1H EMA50 + 5M FVG (full_tp)",
   "SA": [
     {
@@ -18,7 +18,7 @@
         "bars_ago": 4
       },
       "stage": "SWEEP",
-      "stage_ar": "سحب سيولة 4H مؤكد",
+      "stage_ar": "سحب H",
       "score": 60,
       "exit_mode": "full_tp",
       "row_color": "yellow",
@@ -45,7 +45,7 @@
         "bars_ago": 13
       },
       "stage": "SWEEP",
-      "stage_ar": "سحب سيولة 4H مؤكد",
+      "stage_ar": "سحب H",
       "score": 60,
       "exit_mode": "full_tp",
       "row_color": "yellow",
@@ -316,7 +316,7 @@
       "bos_5m": true,
       "fvg": null,
       "stage": "ENTRY",
-      "stage_ar": "إشارة دخول (4H+1H+5M)",
+      "stage_ar": "إشارة دخول",
       "score": 98,
       "exit_mode": "full_tp",
       "row_color": "green",
@@ -339,7 +339,7 @@
       "bos_5m": false,
       "fvg": null,
       "stage": "PREP",
-      "stage_ar": "تجهيز (منطقة 4H + EMA50)",
+      "stage_ar": "تجهيز",
       "score": 78,
       "exit_mode": "full_tp",
       "row_color": "blue",
@@ -366,7 +366,7 @@
         "bars_ago": 10
       },
       "stage": "PREP",
-      "stage_ar": "تجهيز (منطقة 4H + EMA50)",
+      "stage_ar": "تجهيز",
       "score": 78,
       "exit_mode": "full_tp",
       "row_color": "blue",
@@ -393,7 +393,7 @@
         "bars_ago": 0
       },
       "stage": "PREP",
-      "stage_ar": "تجهيز (منطقة 4H + EMA50)",
+      "stage_ar": "تجهيز",
       "score": 78,
       "exit_mode": "full_tp",
       "row_color": "blue",
@@ -420,7 +420,7 @@
         "bars_ago": 0
       },
       "stage": "PREP",
-      "stage_ar": "تجهيز (منطقة 4H + EMA50)",
+      "stage_ar": "تجهيز",
       "score": 78,
       "exit_mode": "full_tp",
       "row_color": "blue",
@@ -443,7 +443,7 @@
       "bos_5m": false,
       "fvg": null,
       "stage": "PREP",
-      "stage_ar": "تجهيز (منطقة 4H + EMA50)",
+      "stage_ar": "تجهيز",
       "score": 78,
       "exit_mode": "full_tp",
       "row_color": "blue",
@@ -470,7 +470,7 @@
         "bars_ago": 0
       },
       "stage": "PREP",
-      "stage_ar": "تجهيز (منطقة 4H + EMA50)",
+      "stage_ar": "تجهيز",
       "score": 78,
       "exit_mode": "full_tp",
       "row_color": "blue",
@@ -493,7 +493,7 @@
       "bos_5m": false,
       "fvg": null,
       "stage": "SWEEP",
-      "stage_ar": "سحب سيولة 4H مؤكد",
+      "stage_ar": "سحب H",
       "score": 60,
       "exit_mode": "full_tp",
       "row_color": "yellow",
