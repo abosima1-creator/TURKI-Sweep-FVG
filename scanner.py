@@ -9,6 +9,14 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
+HTF = "4h"
+STAGE_COLORS = {
+    "ENTRY": "green",
+    "PREP": "blue",
+    "SWEEP": "yellow",
+    "WAIT": "gray",
+}
+
 EXIT_MODE = os.environ.get("MTF_EXIT_MODE", "full_tp").strip().lower()
 if EXIT_MODE not in ("full_tp", "partial_1r"):
     EXIT_MODE = "full_tp"
@@ -16,7 +24,7 @@ if EXIT_MODE not in ("full_tp", "partial_1r"):
 MTF_RR = 2.0
 MTF_SL_ATR_MULT = 1.0
 MTF_ZONE_TTL_HOURS = 48
-MTF_LOOKBACK_4H = 20
+MTF_LOOKBACK_HTF = 20
 
 SA_NAMES = {
     "1120": "الراجحي",
@@ -85,6 +93,14 @@ def _normalize_ohlc(df: pd.DataFrame) -> pd.DataFrame:
     return out.dropna(subset=["open", "high", "low", "close"]).sort_index()
 
 
+def build_4h_from_1h(df_1h: pd.DataFrame) -> pd.DataFrame:
+    return (
+        df_1h.resample("4h")
+        .agg({"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"})
+        .dropna(subset=["open", "high", "low", "close"])
+    )
+
+
 def compute_atr(df: pd.DataFrame, period: int = 14) -> pd.Series:
     tr = pd.concat(
         [
@@ -135,19 +151,21 @@ def detect_fvg_bull(df: pd.DataFrame, max_age_bars: int = 32):
 
 def evaluate_mtf_signal(
     df_1h: pd.DataFrame,
+    df_4h: pd.DataFrame,
     df_5m: pd.DataFrame,
-    lookback_4h: int = MTF_LOOKBACK_4H,
+    lookback_htf: int = MTF_LOOKBACK_HTF,
     zone_ttl_hours: int = MTF_ZONE_TTL_HOURS,
     sl_atr_mult: float = MTF_SL_ATR_MULT,
     rr: float = MTF_RR,
     exit_mode: str = EXIT_MODE,
 ) -> dict | None:
-    if df_1h is None or df_1h.empty or df_5m is None or df_5m.empty:
+    if df_1h is None or df_1h.empty or df_4h is None or df_4h.empty or df_5m is None or df_5m.empty:
         return None
 
     h1 = _normalize_ohlc(df_1h)
+    h4 = _normalize_ohlc(df_4h)
     m5 = _normalize_ohlc(df_5m)
-    if len(h1) < 55 or len(m5) < 20:
+    if len(h1) < 55 or len(h4) < lookback_htf + 3 or len(m5) < 20:
         return None
 
     ema50_1h = h1["close"].ewm(span=50, adjust=False).mean()
@@ -155,33 +173,25 @@ def evaluate_mtf_signal(
     last_1h_ema50 = float(ema50_1h.iloc[-1])
     trend_1h_ok = last_1h_close > last_1h_ema50
 
-    df_4h = (
-        h1.resample("4h")
-        .agg({"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"})
-        .dropna()
-    )
-    if len(df_4h) < lookback_4h + 3:
-        return None
-
-    prev_low = df_4h["low"].shift(1).rolling(lookback_4h).min()
+    prev_low = h4["low"].shift(1).rolling(lookback_htf).min()
     sweep_4h = (
-        (df_4h["low"] < prev_low)
-        & (df_4h["close"] > prev_low)
-        & (df_4h["close"] > df_4h["open"])
+        (h4["low"] < prev_low)
+        & (h4["close"] > prev_low)
+        & (h4["close"] > h4["open"])
     )
-    fvg_4h = df_4h["low"] > df_4h["high"].shift(2)
+    fvg_4h = h4["low"] > h4["high"].shift(2)
 
     ttl = pd.Timedelta(hours=zone_ttl_hours)
     last_ts = m5.index[-1]
     zones = []
-    for i in range(lookback_4h + 2, len(df_4h)):
+    for i in range(lookback_htf + 2, len(h4)):
         if bool(sweep_4h.iloc[i]) or bool(fvg_4h.iloc[i]):
-            ready_time = df_4h.index[i] + pd.Timedelta(hours=4)
+            ready_time = h4.index[i] + pd.Timedelta(hours=4)
             if ready_time <= last_ts <= (ready_time + ttl):
                 zones.append({
                     "ready_time": ready_time,
-                    "low": float(df_4h["low"].iloc[i]),
-                    "high": float(max(df_4h["open"].iloc[i], df_4h["close"].iloc[i])),
+                    "low": float(h4["low"].iloc[i]),
+                    "high": float(max(h4["open"].iloc[i], h4["close"].iloc[i])),
                 })
 
     atr14 = compute_atr(m5, 14)
@@ -239,12 +249,8 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
     if len(h1) < 55 or len(m5) < 30:
         return None
 
-    df_4h = (
-        h1.resample("4h")
-        .agg({"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"})
-        .dropna()
-    )
-    if len(df_4h) < 12:
+    h4 = build_4h_from_1h(h1)
+    if len(h4) < 12:
         return None
 
     price = float(m5["close"].iloc[-1])
@@ -266,10 +272,10 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
     curr_vol = float(m5["volume"].iloc[-1] or 0.0)
     rvol = round(curr_vol / avg_vol, 2) if avg_vol > 0 else 0.0
 
-    p_lows, _ = find_pivots(df_4h.iloc[:-1], left=2, right=2)
-    ref_low = p_lows[-1][1] if p_lows else float(df_4h["low"].iloc[-12:-1].min())
-    recent_4h = df_4h.iloc[-8:]
-    sweep_confirmed = bool((float(recent_4h["low"].min()) < ref_low) and (float(df_4h["close"].iloc[-1]) > ref_low))
+    p_lows, _ = find_pivots(h4.iloc[:-1], left=2, right=2)
+    ref_low = p_lows[-1][1] if p_lows else float(h4["low"].iloc[-12:-1].min())
+    recent_4h = h4.iloc[-8:]
+    sweep_confirmed = bool((float(recent_4h["low"].min()) < ref_low) and (float(h4["close"].iloc[-1]) > ref_low))
 
     _, p5_highs = find_pivots(m5.iloc[:-2], left=2, right=2)
     last_minor_high = p5_highs[-1][1] if p5_highs else float(m5["high"].iloc[-12:-2].max())
@@ -277,13 +283,13 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
 
     fvg = detect_fvg_bull(m5.tail(45), max_age_bars=32)
 
-    mtf = evaluate_mtf_signal(h1, m5, exit_mode=EXIT_MODE)
+    mtf = evaluate_mtf_signal(h1, h4, m5, exit_mode=EXIT_MODE)
     if mtf is None:
         return None
 
     if mtf["is_entry"]:
         stage = "ENTRY"
-        stage_ar = "إشارة دخول (MTF 4H+1H+5M)"
+        stage_ar = "إشارة دخول (4H+1H+5M)"
         score = 98
     elif mtf["is_prep"]:
         stage = "PREP"
@@ -313,6 +319,7 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
         "stage_ar": stage_ar,
         "score": score,
         "exit_mode": EXIT_MODE,
+        "row_color": STAGE_COLORS.get(stage, "gray"),
         "stop": mtf["stop"],
         "tp1": mtf["tp1"],
         "target": mtf["target"],
@@ -406,7 +413,7 @@ def main():
     ts_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     payload = {
         "updated_at": ts_utc,
-        "strategy": f"MTF 4H Zone (48h) + 1H EMA50 + 5M FVG ({EXIT_MODE})",
+        "strategy": f"MTF {HTF} Zone (48h) + 1H EMA50 + 5M FVG ({EXIT_MODE})",
         "SA": sa_rows,
         "US": us_rows,
     }
@@ -417,7 +424,7 @@ def main():
     all_rows = sa_rows + us_rows
     append_entry_history(all_rows, ts_utc, "signals_history.csv")
     send_telegram_entries(all_rows, ts_utc)
-    print(f"Saved signals.json ({EXIT_MODE}) -> SA: {len(sa_rows)}, US: {len(us_rows)}")
+    print(f"Saved signals.json ({HTF} | {EXIT_MODE}) -> SA: {len(sa_rows)}, US: {len(us_rows)}")
 
 
 if __name__ == "__main__":
