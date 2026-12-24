@@ -35,7 +35,18 @@ def add_sweep_and_fvg_features(
     ).max(axis=1)
     d["atr14"] = tr.rolling(14).mean()
 
-    # فلاتر التحسين: الاتجاه (EMA200) والسيولة (RVOL >= 1.5)
+    # RSI 14 (Wilder-style EWM)
+    delta = d["close"].diff()
+    gain = delta.clip(lower=0.0)
+    loss = (-delta.clip(upper=0.0))
+    avg_gain = gain.ewm(alpha=1 / 14, adjust=False, min_periods=14).mean()
+    avg_loss = loss.ewm(alpha=1 / 14, adjust=False, min_periods=14).mean()
+    rs = avg_gain / avg_loss.replace(0.0, np.nan)
+    d["rsi14"] = 100.0 - (100.0 / (1.0 + rs))
+    d.loc[avg_loss == 0.0, "rsi14"] = 100.0
+    d.loc[(avg_gain == 0.0) & (avg_loss == 0.0), "rsi14"] = 50.0
+
+    # فلاتر المرجعية
     d["ema200"] = d["close"].ewm(span=200, adjust=False).mean()
     vol_sma20 = d["volume"].rolling(20).mean()
     d["rvol"] = d["volume"] / vol_sma20.replace(0, np.nan)
@@ -44,23 +55,28 @@ def add_sweep_and_fvg_features(
 
 def run_backtest_15m(
     df: pd.DataFrame,
-    use_filters: bool = False,
+    filter_mode: str = "none",
     horizon: int = 8,
     sl_atr_mult: float = 1.0,
     rr: float = 2.0,
     slippage_r: float = 0.05,
+    min_rsi: float = 50.0,
     min_rvol: float = 1.5,
 ) -> dict:
     d = add_sweep_and_fvg_features(df)
     trades = []
-    start_idx = 200 if use_filters else 25
+    start_idx = 200 if filter_mode == "ema_rvol" else 25
 
     for i in range(start_idx, len(d) - horizon - 1):
         row = d.iloc[i]
         if not (bool(row["sweep_bull"]) and bool(row["fvg_bull"])):
             continue
 
-        if use_filters:
+        if filter_mode == "rsi50":
+            rsi_val = row["rsi14"]
+            if pd.isna(rsi_val) or float(rsi_val) <= min_rsi:
+                continue
+        elif filter_mode == "ema_rvol":
             ema_val = row["ema200"]
             rvol_val = row["rvol"]
             if pd.isna(ema_val) or pd.isna(rvol_val):
@@ -159,14 +175,19 @@ def fetch_market_data(symbols: list[str]) -> dict[str, pd.DataFrame]:
     return data
 
 
-def evaluate_market(name: str, data: dict[str, pd.DataFrame], use_filters: bool) -> None:
-    mode = "EMA200 + RVOL>=1.5" if use_filters else "BASELINE (No filters)"
+def evaluate_market(name: str, data: dict[str, pd.DataFrame], filter_mode: str) -> None:
+    labels = {
+        "none": "BASELINE (No filters)",
+        "rsi50": "RSI14 > 50",
+        "ema_rvol": "EMA200 + RVOL>=1.5",
+    }
+    mode = labels[filter_mode]
     print(f"--- [{name}] {mode} | fetched={len(data)} ---")
 
     all_r = []
     used = 0
     for sym, df in data.items():
-        res = run_backtest_15m(df, use_filters=use_filters)
+        res = run_backtest_15m(df, filter_mode=filter_mode)
         if res["trades"] > 0:
             used += 1
             all_r.append(res)
@@ -196,10 +217,10 @@ if __name__ == "__main__":
     us_data = fetch_market_data(us_syms[:25])
     sa_data = fetch_market_data(sa_syms[:25])
 
-    print("\n=== US MARKET (15m) ===")
-    evaluate_market("US", us_data, use_filters=False)
-    evaluate_market("US", us_data, use_filters=True)
+    for mode in ("none", "rsi50", "ema_rvol"):
+        print(f"\n=== US MARKET (15m) - {mode} ===")
+        evaluate_market("US", us_data, filter_mode=mode)
 
-    print("=== TADAWUL / SAUDI (15m) ===")
-    evaluate_market("TASI", sa_data, use_filters=False)
-    evaluate_market("TASI", sa_data, use_filters=True)
+    for mode in ("none", "rsi50", "ema_rvol"):
+        print(f"\n=== TADAWUL / SAUDI (15m) - {mode} ===")
+        evaluate_market("TASI", sa_data, filter_mode=mode)
