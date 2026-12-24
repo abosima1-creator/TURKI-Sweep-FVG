@@ -4,7 +4,11 @@ import pandas as pd
 import yfinance as yf
 
 
-def add_sweep_and_fvg_features(df: pd.DataFrame, lookback: int = 20) -> pd.DataFrame:
+def add_sweep_and_fvg_features(
+    df: pd.DataFrame,
+    lookback: int = 20,
+    fvg_window: int = 3,
+) -> pd.DataFrame:
     d = df.copy()
     d.columns = [str(c).lower() for c in d.columns]
     prev_low = d["low"].shift(1).rolling(lookback).min()
@@ -14,7 +18,9 @@ def add_sweep_and_fvg_features(df: pd.DataFrame, lookback: int = 20) -> pd.DataF
         & (d["close"] > prev_low)
         & (d["close"] > d["open"])
     )
-    d["fvg_bull"] = d["low"] > d["high"].shift(2)
+    fvg_now = d["low"] > d["high"].shift(2)
+    # السماح بظهور FVG خلال نفس الشمعة أو حتى fvg_window شموع بعدها
+    d["fvg_bull"] = fvg_now.rolling(fvg_window + 1, min_periods=1).max().astype(bool)
 
     tr = pd.concat(
         [
