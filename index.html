@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TURKI Sweep-FVG Radar — رادار سحب السيولة و FVG</title>
-  <script type="text/javascript" src="https://me.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=yzhJgej8eRzajBSzyr_dsWK527AZdqc6sHUnKjYHWoTVDCxoWjAVMgjuZMfFy3DlHqMojEcBk6jY8hbf2VXVG_5PDyeEmqDZv28_L45x1Et-vnRxX8xtlklfrW2lCM1hqO6SxyNXtMEmZzEmEFfXLF3rUEL9J1o7NX80ISzVQKhmUD-GF_UI2a6rjzsgkIXW-36xIs6J0j7taZt1YEQ_rKIFbb8gC3CgFTIwXj7zxK4cFSEqo5VdYkZaWdnWGY8RX6K4LWDiMhdfdwRz_bGeMu9XDvutVytLOXebR3Jp8Y7RtOvqJCaCIRUSugs0AX3t" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://me.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pCbE1qSmxPVEU0T0daaFlUVTVZbUpqTURBd05qWXpOVEJqTWpBd09EaG1aakF5TWpkaVpXVmtNamt3WlRCak5ESVNDeElIRVB5VXVMLXlEQmdCJmZpbGVuYW1lPWluZGV4LXY1Lmh0bWwmb3BpPTEwMzEzNTA1MA"/><style>
+  <style>
     :root {
       --bg: #0b1220;
       --card: #152033;
@@ -100,23 +100,15 @@
   </div>
 
   <script>
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.getRegistrations().then(regs => {
-    regs.forEach(r => r.unregister());
-  });
-}
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(regs => {
+        regs.forEach(r => r.unregister());
+      }).catch(() => {});
+    }
 
-async function fetchSignalsWithTimeout(url, ms = 8000) {
-  const ctrl = new AbortController();
-  const id = setTimeout(() => ctrl.abort(), ms);
-  try {
-    const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    return await res.json();
-  } finally {
-    clearTimeout(id);
-  }
-}
+    function readInitialMarket() {
+      const hashMatch = (window.location.hash || '').match(/market=(SA|US)/i);
+      if (hashMatch) return hashMatch[1].toUpperCase();
       try {
         const saved = localStorage.getItem('turki_radar_market');
         if (saved === 'SA' || saved === 'US') return saved;
@@ -130,6 +122,7 @@ async function fetchSignalsWithTimeout(url, ms = 8000) {
       auto: true,
       sound: true,
       timer: null,
+      loading: false,
       seenSignals: new Set(),
       initializedSignals: false
     };
@@ -206,15 +199,28 @@ async function fetchSignalsWithTimeout(url, ms = 8000) {
       state.timer = setInterval(() => { if (!document.hidden) loadSignals(); }, 30000);
     }
 
+    async function fetchJsonWithTimeout(url, ms = 8000) {
+      const ctrl = new AbortController();
+      const id = setTimeout(() => ctrl.abort(), ms);
+      try {
+        const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+      } finally {
+        clearTimeout(id);
+      }
+    }
+
     async function refreshUSLiveQuotes() {
       let key = '';
       try { key = (localStorage.getItem('turki_fh_key') || '').trim(); } catch (e) {}
       if (!key || !state.data || !Array.isArray(state.data.US)) return;
       await Promise.all(state.data.US.map(async (r) => {
         try {
-          const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(r.symbol)}&token=${encodeURIComponent(key)}`);
-          if (!res.ok) return;
-          const q = await res.json();
+          const q = await fetchJsonWithTimeout(
+            `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(r.symbol)}&token=${encodeURIComponent(key)}`,
+            5000
+          );
           if (typeof q.c === 'number' && q.c > 0) {
             r.price = Number(q.c.toFixed(2));
             if (typeof q.dp === 'number') r.change_pct = Number(q.dp.toFixed(2));
@@ -245,10 +251,10 @@ async function fetchSignalsWithTimeout(url, ms = 8000) {
     }
 
     async function loadSignals() {
+      if (state.loading) return;
+      state.loading = true;
       try {
-        const res = await fetch('signals.json?t=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        state.data = await res.json();
+        state.data = await fetchJsonWithTimeout('signals.json?t=' + Date.now(), 8000);
         await refreshUSLiveQuotes();
         checkNewAlerts(state.data);
         const localTime = new Date().toLocaleTimeString('ar-SA');
@@ -256,7 +262,12 @@ async function fetchSignalsWithTimeout(url, ms = 8000) {
           `الاستراتيجية: ${state.data.strategy || '4H Sweep + 5m BOS + FVG'} • آخر تحديث: ${state.data.updated_at} • فحص المتصفح: ${localTime}`;
         render();
       } catch (e) {
-        document.getElementById('updatedAt').textContent = 'تعذر تحميل signals.json — شغّل GitHub Actions أولاً.';
+        document.getElementById('updatedAt').textContent =
+          state.data
+            ? `تعذر التحديث اللحظي (مهلة/شبكة) • آخر بيانات محفوظة: ${state.data.updated_at}`
+            : 'تعذر تحميل signals.json — تحقق من الشبكة أو شغّل GitHub Actions.';
+      } finally {
+        state.loading = false;
       }
     }
 
