@@ -28,19 +28,6 @@
       padding: 8px 12px; border-radius: 8px; font-size: 0.88rem; cursor: pointer;
     }
     button.active { background: var(--accent); color: #0b1220; border-color: var(--accent); font-weight: 700; }
-    .guide-panel {
-      display: none;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-      line-height: 1.7;
-    }
-    .guide-panel.open { display: block; }
-    .guide-panel h2 { margin: 0 0 8px; font-size: 1.05rem; color: var(--accent); }
-    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 8px; }
-    .guide-box { background: #101929; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 0.86rem; }
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
     .stat-label { font-size: 0.78rem; color: var(--muted); }
@@ -75,24 +62,12 @@
       <div class="controls">
         <button id="btnSA" onclick="setMarket('SA')">السوق السعودي (تداول)</button>
         <button id="btnUS" onclick="setMarket('US')">السوق الأمريكي (US)</button>
-        <button id="btnGuide" onclick="toggleGuide()">شرح الاستراتيجية</button>
         <button id="btnSound" class="active" onclick="toggleSound()">الصوت: مفعّل</button>
         <button onclick="playBeep()">اختبار صوت</button>
         <button id="btnAuto" class="active" onclick="toggleAuto()">تحديث تلقائي: 30ث</button>
         <button onclick="loadSignals()">تحديث الآن</button>
       </div>
     </header>
-
-    <section class="guide-panel" id="guidePanel">
-      <h2>آلية عمل الاستراتيجية</h2>
-      <div>تعتمد الفكرة على مطابقة منطقة طلب سابقة مع اتجاه صاعد ثم انتظار فجوة دخول مؤكدة داخل النطاق المسموح، مع إدارة مخاطرة ثابتة.</div>
-      <div class="guide-grid">
-        <div class="guide-box"><strong>1. عنصر السحب (H):</strong> رصد سحب السيولة أو تكوّن فجوة طلب على الإطار الأعلى، ويُحتسب ضمن نافذة صلاحية محددة.</div>
-        <div class="guide-box"><strong>2. فلتر الاتجاه:</strong> اشتراط بقاء السعر أعلى من متوسط الاتجاه المرجعي لتجنب الدخول عكس الموجة.</div>
-        <div class="guide-box"><strong>3. عنصر التنفيذ (M):</strong> ظهور فجوة صاعدة داخل المنطقة الفعالة لتحديد نقطة الدخول والوقف والهدف.</div>
-        <div class="guide-box"><strong>4. ألوان الصفوف:</strong> أخضر للدخول (ENTRY)، أزرق للتجهيز (PREP)، أصفر لسحب H (SWEEP)، رمادي للمراقبة (WAIT).</div>
-      </div>
-    </section>
 
     <div class="controls">
       <input type="text" id="searchInput" placeholder="ابحث بالرمز أو الاسم..." oninput="render()" />
@@ -152,13 +127,6 @@
       const savedKey = localStorage.getItem('turki_fh_key') || '';
       if (savedKey) document.getElementById('fhKeyInput').value = savedKey;
     } catch (e) {}
-
-    function toggleGuide() {
-      const panel = document.getElementById('guidePanel');
-      const btn = document.getElementById('btnGuide');
-      const isOpen = panel.classList.toggle('open');
-      btn.classList.toggle('active', isOpen);
-    }
 
     function saveFhKey() {
       const val = (document.getElementById('fhKeyInput').value || '').trim();
@@ -346,3 +314,38 @@
 </body>
 </html>
 ```[cite: 2, 8, 9]
+
+---
+
+### 2. ملف `STRATEGY.md` للمستودع
+
+```markdown
+# TURKI Sweep-FVG — توثيق الاستراتيجية
+
+## الفكرة العامة
+استراتيجية متعددة الأطر الزمنية تعتمد على تحديد مناطق طلب سابقة على الإطار الأعلى (H)، ثم التحقق من الاتجاه الصاعد على الساعة، وانتظار فجوة دخول مؤكدة على الإطار الأدنى (M) مع إدارة مخاطرة ثابتة.
+
+## القواعد المعتمدة
+1. **منطقة الطلب (H):** رصد سحب سيولة (`sweep`) أو فجوة صاعدة (`FVG`) من شموع مغلقة، بصلاحية 48 ساعة (`TTL = 48h`).
+2. **فلتر الاتجاه (1H):** اشتراط إغلاق الساعة أعلى من `EMA50`.
+3. **إشارة التنفيذ (M):** ظهور فجوة صاعدة داخل المنطقة الفعالة.
+4. **الوقف والهدف:** وقف `1.0 * ATR14`، مع دعم وضعين للخروج:
+   - `full_tp`: هدف كامل عند `RR = 2.0`.
+   - `partial_1r`: جني 50% عند `1R` ونقل الوقف للدخول مع استهداف `RR = 2.0`.
+
+## دلالة الألوان والحالات في الرادار
+- **أخضر (`ENTRY`):** إشارة دخول مكتملة الشروط.
+- **أزرق (`PREP`):** تجهيز (منطقة H فعالة + توافق الاتجاه).
+- **أصفر (`SWEEP`):** سحب سيولة H مؤكد.
+- **رمادي (`WAIT`):** مراقبة.
+```[cite: 2, 3, 8, 9]
+
+### التحقق السريع بعد الرفع
+افتح صفحة GitHub Pages وأعد التحميل (`Ctrl+F5` أو `Cmd+Shift+R`) وتأكد من اختفاء زر `شرح الاستراتيجية` وظهور الجداول بالألوان المحدّثة[cite: 2, 8, 9].
+
+<FollowUp label="Want me to add SL/TP columns to signals table?" query="Yes, add a compact SL/TP column to the signals table in index.html for ENTRY rows only."/>
+
+<ElicitationsGroup message="إذا احتجت خطوة إضافية في المستودع:">
+  <Elicitation label="تحقق من ملفات المستودع" query="هل يوجد تعارض بين index.html الجديد وملفات signals.json الحالية؟"/>
+  <Elicitation label="ضبط وضع الخروج" query="كيف أفعّل وضع partial_1r في scan.yml؟"/>
+</ElicitationsGroup>
