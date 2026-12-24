@@ -267,4 +267,4 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
             if q:
                 price = q["price"]
                 chg_pct = q["change_pct"]
-                price_source = "finnhub
+                price_source = "finnhub_live"
