@@ -133,15 +133,6 @@ def detect_fvg_bull(df: pd.DataFrame, max_age_bars: int = 32):
     return None
 
 
-def compute_vwap(df: pd.DataFrame) -> float:
-    vol = df["volume"].fillna(0.0)
-    total_vol = float(vol.sum())
-    if total_vol <= 0:
-        return float(df["close"].iloc[-1])
-    typical = (df["high"] + df["low"] + df["close"]) / 3.0
-    return float((typical * vol).sum() / total_vol)
-
-
 def evaluate_mtf_signal(
     df_1h: pd.DataFrame,
     df_5m: pd.DataFrame,
@@ -268,3 +259,166 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
                 price = q["price"]
                 chg_pct = q["change_pct"]
                 price_source = "finnhub_live"
+        except Exception:
+            pass
+
+    avg_vol = float(m5["volume"].tail(20).mean() or 0.0)
+    curr_vol = float(m5["volume"].iloc[-1] or 0.0)
+    rvol = round(curr_vol / avg_vol, 2) if avg_vol > 0 else 0.0
+
+    p_lows, _ = find_pivots(df_4h.iloc[:-1], left=2, right=2)
+    ref_low = p_lows[-1][1] if p_lows else float(df_4h["low"].iloc[-12:-1].min())
+    recent_4h = df_4h.iloc[-8:]
+    sweep_confirmed = bool((float(recent_4h["low"].min()) < ref_low) and (float(df_4h["close"].iloc[-1]) > ref_low))
+
+    _, p5_highs = find_pivots(m5.iloc[:-2], left=2, right=2)
+    last_minor_high = p5_highs[-1][1] if p5_highs else float(m5["high"].iloc[-12:-2].max())
+    bos_5m = bool(price > last_minor_high)
+
+    fvg = detect_fvg_bull(m5.tail(45), max_age_bars=32)
+
+    mtf = evaluate_mtf_signal(h1, m5, exit_mode=EXIT_MODE)
+    if mtf is None:
+        return None
+
+    if mtf["is_entry"]:
+        stage = "ENTRY"
+        stage_ar = "إشارة دخول (MTF 4H+1H+5M)"
+        score = 98
+    elif mtf["is_prep"]:
+        stage = "PREP"
+        stage_ar = "تجهيز (منطقة 4H + EMA50)"
+        score = 78
+    elif sweep_confirmed:
+        stage = "SWEEP"
+        stage_ar = "سحب سيولة 4H مؤكد"
+        score = 60
+    else:
+        stage = "WAIT"
+        stage_ar = "مراقبة"
+        score = 20
+
+    return {
+        "symbol": clean_sym,
+        "name_ar": name_ar,
+        "market": market,
+        "price": round(price, 2),
+        "change_pct": round(chg_pct, 2),
+        "price_source": price_source,
+        "rvol": rvol,
+        "sweep_4h": sweep_confirmed,
+        "bos_5m": bos_5m,
+        "fvg": fvg,
+        "stage": stage,
+        "stage_ar": stage_ar,
+        "score": score,
+        "exit_mode": EXIT_MODE,
+        "stop": mtf["stop"],
+        "tp1": mtf["tp1"],
+        "target": mtf["target"],
+        "zone_low": mtf["zone_low"],
+        "zone_high": mtf["zone_high"],
+        "ema50_1h": mtf["ema50_1h"],
+    }
+
+
+def append_entry_history(rows, ts_utc: str, path: str = "signals_history.csv"):
+    entries = [r for r in rows if r.get("stage") == "ENTRY"]
+    if not entries:
+        return
+    file_exists = os.path.exists(path)
+    fields = ["ts_utc", "market", "symbol", "name_ar", "price", "stop", "tp1", "target", "exit_mode", "rvol", "score"]
+    with open(path, "a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=fields)
+        if not file_exists:
+            w.writeheader()
+        for r in entries:
+            w.writerow({
+                "ts_utc": ts_utc,
+                "market": r["market"],
+                "symbol": r["symbol"],
+                "name_ar": r["name_ar"],
+                "price": r["price"],
+                "stop": r.get("stop"),
+                "tp1": r.get("tp1"),
+                "target": r.get("target"),
+                "exit_mode": r.get("exit_mode", EXIT_MODE),
+                "rvol": r["rvol"],
+                "score": r["score"],
+            })
+
+
+def send_telegram_entries(rows, ts_utc: str):
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat_id:
+        return
+    entries = [r for r in rows if r.get("stage") == "ENTRY"][:8]
+    if not entries:
+        return
+    lines = [f"🚨 <b>TURKI MTF ENTRY</b> ({EXIT_MODE} | {ts_utc})"]
+    for r in entries:
+        tp_txt = f"TP1 {r['tp1']} / TP2 {r['target']}" if r.get("tp1") else f"TP {r['target']}"
+        lines.append(
+            f"• <b>{r['symbol']}</b> [{r['market']}] — دخول {r['price']} | وقف {r['stop']} | {tp_txt}"
+        )
+    msg = "\n".join(lines)
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    data = urllib.parse.urlencode({
+        "chat_id": chat_id,
+        "text": msg,
+        "parse_mode": "HTML",
+        "disable_web_page_preview": "true",
+    }).encode("utf-8")
+    try:
+        req = urllib.request.Request(url, data=data, method="POST")
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            resp.read()
+    except Exception:
+        pass
+
+
+def main():
+    sa_syms, us_syms = load_watchlist("watchlist.txt")
+    finnhub_key = os.environ.get("FINNHUB_API_KEY", "").strip()
+    sa_rows, us_rows = [], []
+
+    tasks = [(s, "SA") for s in sa_syms] + [(s, "US") for s in us_syms]
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        futures = {
+            ex.submit(analyze_symbol, sym, mkt, finnhub_key): (sym, mkt)
+            for sym, mkt in tasks
+        }
+        for fut in as_completed(futures):
+            try:
+                res = fut.result()
+                if res:
+                    if res["market"] == "SA":
+                        sa_rows.append(res)
+                    else:
+                        us_rows.append(res)
+            except Exception:
+                continue
+
+    sa_rows.sort(key=lambda x: (x["score"], x["rvol"]), reverse=True)
+    us_rows.sort(key=lambda x: (x["score"], x["rvol"]), reverse=True)
+
+    ts_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    payload = {
+        "updated_at": ts_utc,
+        "strategy": f"MTF 4H Zone (48h) + 1H EMA50 + 5M FVG ({EXIT_MODE})",
+        "SA": sa_rows,
+        "US": us_rows,
+    }
+
+    with open("signals.json", "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+
+    all_rows = sa_rows + us_rows
+    append_entry_history(all_rows, ts_utc, "signals_history.csv")
+    send_telegram_entries(all_rows, ts_utc)
+    print(f"Saved signals.json ({EXIT_MODE}) -> SA: {len(sa_rows)}, US: {len(us_rows)}")
+
+
+if __name__ == "__main__":
+    main()
