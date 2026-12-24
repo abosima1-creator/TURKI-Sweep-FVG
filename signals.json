@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24 19:45 UTC",
+  "updated_at": "2026-12-24 23:48 UTC",
   "strategy": "MTF 4h Zone (48h) + 1H EMA50 + 5M FVG (full_tp)",
   "SA": [
     {
@@ -1122,7 +1122,7 @@
       "target": 318.2688,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 311.721
+      "ema50_1h": 311.4818
     },
     {
       "symbol": "BIIB",
@@ -1746,7 +1746,7 @@
       "target": 84.2054,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 81.5496
+      "ema50_1h": 81.5281
     },
     {
       "symbol": "OXY",
@@ -3034,6 +3034,33 @@
       "ema50_1h": 552.211
     },
     {
+      "symbol": "EOG",
+      "name_ar": "EOG",
+      "market": "US",
+      "price": 148.27,
+      "change_pct": 0.06,
+      "price_source": "yfinance",
+      "rvol": 0.11,
+      "sweep_4h": false,
+      "bos_5m": false,
+      "fvg": {
+        "bottom": 148.41,
+        "top": 148.51,
+        "bars_ago": 5
+      },
+      "stage": "PREP",
+      "stage_ar": "تجهيز",
+      "score": 78,
+      "exit_mode": "full_tp",
+      "row_color": "blue",
+      "stop": 148.1498,
+      "tp1": null,
+      "target": 148.5104,
+      "zone_low": null,
+      "zone_high": null,
+      "ema50_1h": 144.1644
+    },
+    {
       "symbol": "AME",
       "name_ar": "AME",
       "market": "US",
@@ -3109,33 +3136,6 @@
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 171.3442
-    },
-    {
-      "symbol": "EOG",
-      "name_ar": "EOG",
-      "market": "US",
-      "price": 148.27,
-      "change_pct": 0.06,
-      "price_source": "yfinance",
-      "rvol": 0.1,
-      "sweep_4h": false,
-      "bos_5m": false,
-      "fvg": {
-        "bottom": 148.41,
-        "top": 148.51,
-        "bars_ago": 5
-      },
-      "stage": "PREP",
-      "stage_ar": "تجهيز",
-      "score": 78,
-      "exit_mode": "full_tp",
-      "row_color": "blue",
-      "stop": 148.1498,
-      "tp1": null,
-      "target": 148.5104,
-      "zone_low": null,
-      "zone_high": null,
-      "ema50_1h": 144.3254
     },
     {
       "symbol": "PG",
@@ -3605,7 +3605,7 @@
       "target": 728.0692,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 711.5541
+      "ema50_1h": 710.9433
     },
     {
       "symbol": "ALB",
