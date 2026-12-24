@@ -100,9 +100,23 @@
   </div>
 
   <script>
-    function readInitialMarket() {
-      const hashMatch = (window.location.hash || '').match(/market=(SA|US)/i);
-      if (hashMatch) return hashMatch[1].toUpperCase();
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then(regs => {
+    regs.forEach(r => r.unregister());
+  });
+}
+
+async function fetchSignalsWithTimeout(url, ms = 8000) {
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  } finally {
+    clearTimeout(id);
+  }
+}
       try {
         const saved = localStorage.getItem('turki_radar_market');
         if (saved === 'SA' || saved === 'US') return saved;
