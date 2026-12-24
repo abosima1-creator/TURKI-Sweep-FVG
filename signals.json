@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-24 13:03 UTC",
-  "strategy": "MTF 4H Zone (48h) + 1H EMA50 + 5M FVG (full_tp)",
+  "updated_at": "2026-12-24 13:06 UTC",
+  "strategy": "MTF 4h Zone (48h) + 1H EMA50 + 5M FVG (full_tp)",
   "SA": [
     {
       "symbol": "2381",
@@ -21,6 +21,7 @@
       "stage_ar": "سحب سيولة 4H مؤكد",
       "score": 60,
       "exit_mode": "full_tp",
+      "row_color": "yellow",
       "stop": 90.0857,
       "tp1": null,
       "target": 90.5786,
@@ -35,7 +36,7 @@
       "price": 7.93,
       "change_pct": 0.25,
       "price_source": "yfinance",
-      "rvol": 2.9,
+      "rvol": 3.03,
       "sweep_4h": true,
       "bos_5m": true,
       "fvg": {
@@ -47,6 +48,7 @@
       "stage_ar": "سحب سيولة 4H مؤكد",
       "score": 60,
       "exit_mode": "full_tp",
+      "row_color": "yellow",
       "stop": 7.9157,
       "tp1": null,
       "target": 7.9586,
@@ -69,6 +71,7 @@
       "stage_ar": "مراقبة",
       "score": 20,
       "exit_mode": "full_tp",
+      "row_color": "gray",
       "stop": 26.1914,
       "tp1": null,
       "target": 26.2772,
@@ -95,6 +98,7 @@
       "stage_ar": "مراقبة",
       "score": 20,
       "exit_mode": "full_tp",
+      "row_color": "gray",
       "stop": 109.3429,
       "tp1": null,
       "target": 110.1142,
@@ -117,6 +121,7 @@
       "stage_ar": "مراقبة",
       "score": 20,
       "exit_mode": "full_tp",
+      "row_color": "gray",
       "stop": 35.9871,
       "tp1": null,
       "target": 36.0858,
@@ -143,12 +148,13 @@
       "stage_ar": "مراقبة",
       "score": 20,
       "exit_mode": "full_tp",
+      "row_color": "gray",
       "stop": 20.9179,
       "tp1": null,
       "target": 21.0142,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 21.0087
+      "ema50_1h": 21.0088
     },
     {
       "symbol": "1120",
@@ -165,12 +171,13 @@
       "stage_ar": "مراقبة",
       "score": 20,
       "exit_mode": "full_tp",
+      "row_color": "gray",
       "stop": 58.9821,
       "tp1": null,
       "target": 59.1858,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 59.3822
+      "ema50_1h": 59.3824
     },
     {
       "symbol": "4190",
@@ -187,6 +194,7 @@
       "stage_ar": "مراقبة",
       "score": 20,
       "exit_mode": "full_tp",
+      "row_color": "gray",
       "stop": 15.2079,
       "tp1": null,
       "target": 15.3042,
@@ -209,6 +217,7 @@
       "stage_ar": "مراقبة",
       "score": 20,
       "exit_mode": "full_tp",
+      "row_color": "gray",
       "stop": 55.1,
       "tp1": null,
       "target": 55.4,
@@ -235,12 +244,36 @@
       "stage_ar": "مراقبة",
       "score": 20,
       "exit_mode": "full_tp",
+      "row_color": "gray",
       "stop": 8.8193,
       "tp1": null,
       "target": 8.8514,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 8.7685
+    },
+    {
+      "symbol": "2010",
+      "name_ar": "سابك",
+      "market": "SA",
+      "price": 48.24,
+      "change_pct": 0.0,
+      "price_source": "yfinance",
+      "rvol": 0.64,
+      "sweep_4h": false,
+      "bos_5m": true,
+      "fvg": null,
+      "stage": "WAIT",
+      "stage_ar": "مراقبة",
+      "score": 20,
+      "exit_mode": "full_tp",
+      "row_color": "gray",
+      "stop": 48.18,
+      "tp1": null,
+      "target": 48.36,
+      "zone_low": null,
+      "zone_high": null,
+      "ema50_1h": 48.4441
     },
     {
       "symbol": "4002",
@@ -261,6 +294,7 @@
       "stage_ar": "مراقبة",
       "score": 20,
       "exit_mode": "full_tp",
+      "row_color": "gray",
       "stop": 56.2607,
       "tp1": null,
       "target": 56.5286,
@@ -282,15 +316,16 @@
       "bos_5m": true,
       "fvg": null,
       "stage": "ENTRY",
-      "stage_ar": "إشارة دخول (MTF 4H+1H+5M)",
+      "stage_ar": "إشارة دخول (4H+1H+5M)",
       "score": 98,
       "exit_mode": "full_tp",
+      "row_color": "green",
       "stop": 256.4939,
       "tp1": null,
       "target": 258.1622,
       "zone_low": 255.24,
       "zone_high": 257.57,
-      "ema50_1h": 249.8383
+      "ema50_1h": 249.8388
     },
     {
       "symbol": "PLTR",
@@ -307,12 +342,13 @@
       "stage_ar": "تجهيز (منطقة 4H + EMA50)",
       "score": 78,
       "exit_mode": "full_tp",
+      "row_color": "blue",
       "stop": 207.4415,
       "tp1": null,
       "target": 208.577,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 198.7791
+      "ema50_1h": 198.779
     },
     {
       "symbol": "AVGO",
@@ -333,12 +369,13 @@
       "stage_ar": "تجهيز (منطقة 4H + EMA50)",
       "score": 78,
       "exit_mode": "full_tp",
+      "row_color": "blue",
       "stop": 398.4857,
       "tp1": null,
       "target": 401.1086,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 379.5025
+      "ema50_1h": 379.5045
     },
     {
       "symbol": "AMZN",
@@ -359,12 +396,13 @@
       "stage_ar": "تجهيز (منطقة 4H + EMA50)",
       "score": 78,
       "exit_mode": "full_tp",
+      "row_color": "blue",
       "stop": 272.9286,
       "tp1": null,
       "target": 273.7428,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 265.0457
+      "ema50_1h": 265.0462
     },
     {
       "symbol": "SMCI",
@@ -385,6 +423,7 @@
       "stage_ar": "تجهيز (منطقة 4H + EMA50)",
       "score": 78,
       "exit_mode": "full_tp",
+      "row_color": "blue",
       "stop": 27.3056,
       "tp1": null,
       "target": 27.5888,
@@ -396,7 +435,7 @@
       "symbol": "META",
       "name_ar": "META",
       "market": "US",
-      "price": 730.23,
+      "price": 730.2,
       "change_pct": -0.12,
       "price_source": "yfinance",
       "rvol": 5.32,
@@ -407,12 +446,13 @@
       "stage_ar": "تجهيز (منطقة 4H + EMA50)",
       "score": 78,
       "exit_mode": "full_tp",
-      "stop": 729.1301,
+      "row_color": "blue",
+      "stop": 729.1002,
       "tp1": null,
-      "target": 732.4297,
+      "target": 732.3996,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 709.1468
+      "ema50_1h": 709.1456
     },
     {
       "symbol": "NVDA",
@@ -433,12 +473,13 @@
       "stage_ar": "تجهيز (منطقة 4H + EMA50)",
       "score": 78,
       "exit_mode": "full_tp",
+      "row_color": "blue",
       "stop": 140.2858,
       "tp1": null,
       "target": 141.5884,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 135.3263
+      "ema50_1h": 135.326
     },
     {
       "symbol": "YMAT",
@@ -455,34 +496,13 @@
       "stage_ar": "سحب سيولة 4H مؤكد",
       "score": 60,
       "exit_mode": "full_tp",
+      "row_color": "yellow",
       "stop": 1.1016,
       "tp1": null,
       "target": 1.1568,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 1.6167
-    },
-    {
-      "symbol": "AAPL",
-      "name_ar": "AAPL",
-      "market": "US",
-      "price": 342.34,
-      "change_pct": 0.07,
-      "price_source": "yfinance",
-      "rvol": 8.61,
-      "sweep_4h": false,
-      "bos_5m": false,
-      "fvg": null,
-      "stage": "WAIT",
-      "stage_ar": "مراقبة",
-      "score": 20,
-      "exit_mode": "full_tp",
-      "stop": 342.0807,
-      "tp1": null,
-      "target": 342.8586,
-      "zone_low": null,
-      "zone_high": null,
-      "ema50_1h": 338.9244
     },
     {
       "symbol": "AMD",
@@ -503,12 +523,13 @@
       "stage_ar": "مراقبة",
       "score": 20,
       "exit_mode": "full_tp",
+      "row_color": "gray",
       "stop": 485.7032,
       "tp1": null,
       "target": 490.7036,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 473.1363
+      "ema50_1h": 473.1385
     },
     {
       "symbol": "MSFT",
@@ -525,12 +546,13 @@
       "stage_ar": "مراقبة",
       "score": 20,
       "exit_mode": "full_tp",
+      "row_color": "gray",
       "stop": 459.5968,
       "tp1": null,
       "target": 461.1064,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 451.6236
+      "ema50_1h": 451.6234
     },
     {
       "symbol": "GOOGL",
@@ -551,12 +573,13 @@
       "stage_ar": "مراقبة",
       "score": 20,
       "exit_mode": "full_tp",
+      "row_color": "gray",
       "stop": 289.0378,
       "tp1": null,
       "target": 290.0044,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 283.282
+      "ema50_1h": 283.2817
     },
     {
       "symbol": "MSTR",
@@ -577,12 +600,36 @@
       "stage_ar": "مراقبة",
       "score": 20,
       "exit_mode": "full_tp",
+      "row_color": "gray",
       "stop": 61.0979,
       "tp1": null,
       "target": 61.9292,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 59.7053
+      "ema50_1h": 59.7054
+    },
+    {
+      "symbol": "AAPL",
+      "name_ar": "AAPL",
+      "market": "US",
+      "price": 342.34,
+      "change_pct": 0.07,
+      "price_source": "yfinance",
+      "rvol": 2.67,
+      "sweep_4h": false,
+      "bos_5m": false,
+      "fvg": null,
+      "stage": "WAIT",
+      "stage_ar": "مراقبة",
+      "score": 20,
+      "exit_mode": "full_tp",
+      "row_color": "gray",
+      "stop": 342.0807,
+      "tp1": null,
+      "target": 342.8586,
+      "zone_low": null,
+      "zone_high": null,
+      "ema50_1h": 338.9229
     },
     {
       "symbol": "INUV",
@@ -599,6 +646,7 @@
       "stage_ar": "مراقبة",
       "score": 20,
       "exit_mode": "full_tp",
+      "row_color": "gray",
       "stop": 0.1798,
       "tp1": null,
       "target": 0.1864,
@@ -625,6 +673,7 @@
       "stage_ar": "مراقبة",
       "score": 20,
       "exit_mode": "full_tp",
+      "row_color": "gray",
       "stop": 0.4985,
       "tp1": null,
       "target": 0.5045,
@@ -651,12 +700,13 @@
       "stage_ar": "مراقبة",
       "score": 20,
       "exit_mode": "full_tp",
+      "row_color": "gray",
       "stop": 393.2261,
       "tp1": null,
       "target": 395.4278,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 384.3005
+      "ema50_1h": 384.3022
     }
   ]
 }
