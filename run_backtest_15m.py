@@ -56,21 +56,11 @@ def prepare_symbol(symbol: str) -> dict | None:
     df_5m = df_5m.sort_index()
 
     ema50_1h = df_1h["close"].ewm(span=50, adjust=False).mean()
-    trend_df = pd.DataFrame(
-        {
-            "trend_ok": (df_1h["close"] > ema50_1h).astype(float),
-            "slope_ok": (ema50_1h > ema50_1h.shift(3)).astype(float),
-            "ext_ok": (((df_1h["close"] - ema50_1h) / ema50_1h.replace(0, np.nan)).abs() < 0.04).astype(float),
-        },
-        index=df_1h.index,
-    )
+    trend_df = pd.DataFrame({"trend_ok": (df_1h["close"] > ema50_1h).astype(float)}, index=df_1h.index)
 
     d5 = df_5m.copy()
     d5["atr14"] = compute_atr(d5, 14)
     d5["fvg_5m"] = d5["low"] > d5["high"].shift(2)
-    d5["fvg_mid"] = (d5["low"] + d5["high"].shift(2)) / 2.0
-    d5["range_5m"] = d5["high"] - d5["low"]
-    d5["mss_5m"] = d5["close"] > d5["high"].shift(1).rolling(3).max()
 
     aligned = pd.merge_asof(
         d5[["close"]].sort_index(),
@@ -80,9 +70,6 @@ def prepare_symbol(symbol: str) -> dict | None:
         direction="backward",
     )
     d5["trend_ok"] = aligned["trend_ok"].fillna(0.0) > 0.5
-    d5["slope_ok"] = aligned["slope_ok"].fillna(0.0) > 0.5
-    d5["ext_ok"] = aligned["ext_ok"].fillna(0.0) > 0.5
-
     return {"d5": d5, "zones": build_4h_zones(df_1h)}
 
 
@@ -101,7 +88,6 @@ def sim_trade(window: pd.DataFrame, entry: float, sl: float, risk: float, rr: fl
                 break
         return ((exit_price - entry) / risk) - slip
 
-    # جني جزئي 50% عند 1R والباقي نحو RR
     hit_tp1 = False
     r_parts = []
     for _, bar in window.iterrows():
@@ -127,95 +113,85 @@ def sim_trade(window: pd.DataFrame, entry: float, sl: float, risk: float, rr: fl
     return ((exit_price - entry) / risk) - slip
 
 
-SCENARIOS = [
-    {"name": "ema50_ttl2d_base",  "ttl": 2, "rr": 2.0, "horizon": 24, "partial": False, "slope": False, "ext": False, "mss": False, "no_ext_bar": False, "mid_entry": False},
-    {"name": "slope_and_ext",     "ttl": 2, "rr": 2.0, "horizon": 24, "partial": False, "slope": True,  "ext": True,  "mss": False, "no_ext_bar": False, "mid_entry": False},
-    {"name": "mss_confirm",       "ttl": 2, "rr": 2.0, "horizon": 24, "partial": False, "slope": True,  "ext": False, "mss": True,  "no_ext_bar": False, "mid_entry": False},
-    {"name": "no_stretch_bar",    "ttl": 2, "rr": 2.0, "horizon": 24, "partial": False, "slope": True,  "ext": False, "mss": False, "no_ext_bar": True,  "mid_entry": False},
-    {"name": "partial_1r_rr25",   "ttl": 2, "rr": 2.5, "horizon": 24, "partial": True,  "slope": True,  "ext": False, "mss": False, "no_ext_bar": False, "mid_entry": False},
-    {"name": "time_stop_12_rr15", "ttl": 2, "rr": 1.5, "horizon": 12, "partial": False, "slope": True,  "ext": False, "mss": False, "no_ext_bar": False, "mid_entry": False},
-]
+def run_split(pack: dict, rr: float, partial_1r: bool, start_ts: pd.Timestamp | None, end_ts: pd.Timestamp | None, horizon: int = 24) -> dict:
+    d5, zones = pack["d5"], pack["zones"]
+    ttl = pd.Timedelta(days=2)
+    trades = []
+    last_exit = -1
 
-
-def run_eval(market: str, symbols: list[str]) -> list[str]:
-    packs = {s: p for s in symbols if (p := prepare_symbol(s)) is not None}
-    lines = [f"\n================ {market} (v2 Lab | fetched={len(packs)}/{len(symbols)}) ================"]
-    rows = []
-
-    for cfg in SCENARIOS:
-        per_sym = []
-        ttl = pd.Timedelta(days=cfg["ttl"])
-        for _, pack in packs.items():
-            d5, zones = pack["d5"], pack["zones"]
-            trades = []
-            last_exit = -1
-            for i in range(25, len(d5) - cfg["horizon"] - 1):
-                if i <= last_exit:
-                    continue
-                row = d5.iloc[i]
-                if not (bool(row["fvg_5m"]) and bool(row["trend_ok"])):
-                    continue
-                if cfg["slope"] and not bool(row["slope_ok"]):
-                    continue
-                if cfg["ext"] and not bool(row["ext_ok"]):
-                    continue
-                if cfg["mss"] and not bool(row["mss_5m"]):
-                    continue
-                atr = float(row["atr14"]) if pd.notna(row["atr14"]) else 0.0
-                if atr <= 0:
-                    continue
-                if cfg["no_ext_bar"] and float(row["range_5m"]) > 2.5 * atr:
-                    continue
-
-                ts = d5.index[i]
-                entry = float(row["fvg_mid"]) if (cfg["mid_entry"] and pd.notna(row["fvg_mid"])) else float(row["close"])
-                if not any(z["ready_time"] <= ts <= (z["ready_time"] + ttl) and z["low"] <= entry <= z["high"] for z in zones):
-                    continue
-
-                sl = entry - 1.0 * atr
-                risk = entry - sl
-                if risk <= 0:
-                    continue
-
-                window = d5.iloc[i + 1 : i + 1 + cfg["horizon"]]
-                net_r = sim_trade(window, entry, sl, risk, cfg["rr"], cfg["partial"], 0.05)
-                trades.append(net_r)
-                last_exit = i + cfg["horizon"]
-
-            if trades:
-                arr = np.array(trades, dtype=float)
-                eq = np.cumsum(arr)
-                dd = float(np.max(np.maximum.accumulate(eq) - eq))
-                gw = float(arr[arr > 0].sum())
-                gl = float(abs(arr[arr < 0].sum()))
-                pf = (gw / gl) if gl > 0 else float("inf")
-                per_sym.append({"trades": len(arr), "win": float((arr > 0).mean() * 100), "avg_r": float(arr.mean()), "pf": pf, "dd": dd})
-
-        if not per_sym:
-            rows.append((cfg["name"], 0, 0, 0.0, -999.0, 0.0, 0.0))
+    for i in range(25, len(d5) - horizon - 1):
+        if i <= last_exit:
             continue
-        tot = sum(x["trades"] for x in per_sym)
-        w_avg = sum(x["trades"] * x["avg_r"] for x in per_sym) / tot
-        w_win = sum(x["trades"] * x["win"] for x in per_sym) / tot
-        pfs = [x["pf"] for x in per_sym if np.isfinite(x["pf"])]
-        rows.append((cfg["name"], len(per_sym), tot, w_win, w_avg, float(np.mean(pfs)) if pfs else 0.0, max(x["dd"] for x in per_sym)))
+        ts = d5.index[i]
+        if start_ts is not None and ts < start_ts:
+            continue
+        if end_ts is not None and ts >= end_ts:
+            continue
 
-    rows.sort(key=lambda r: r[4], reverse=True)
-    lines.append(f"{'Scenario':<18} | {'Syms':>4} | {'Trades':>6} | {'Win%':>6} | {'AvgR':>7} | {'AvgPF':>6} | {'WorstDD':>7}")
-    lines.append("-" * 74)
-    for name, syms, trades, win, avg_r, pf, dd in rows:
-        avg_s = "N/A" if avg_r == -999.0 else f"{avg_r:+7.3f}"
-        lines.append(f"{name:<18} | {syms:>4} | {trades:>6} | {win:5.1f}% | {avg_s} | {pf:6.2f} | {dd:6.2f}R")
+        row = d5.iloc[i]
+        if not (bool(row["fvg_5m"]) and bool(row["trend_ok"])):
+            continue
+
+        entry = float(row["close"])
+        if not any(z["ready_time"] <= ts <= (z["ready_time"] + ttl) and z["low"] <= entry <= z["high"] for z in zones):
+            continue
+
+        atr = float(row["atr14"]) if pd.notna(row["atr14"]) else 0.0
+        if atr <= 0:
+            continue
+        sl = entry - 1.0 * atr
+        risk = entry - sl
+        if risk <= 0:
+            continue
+
+        window = d5.iloc[i + 1 : i + 1 + horizon]
+        trades.append(sim_trade(window, entry, sl, risk, rr, partial_1r, 0.05))
+        last_exit = i + horizon
+
+    if not trades:
+        return {"trades": 0, "win": 0.0, "avg_r": 0.0}
+    arr = np.array(trades, dtype=float)
+    return {"trades": int(len(arr)), "win": float((arr > 0).mean() * 100), "avg_r": float(arr.mean())}
+
+
+def eval_market(market: str, symbols: list[str]) -> list[str]:
+    packs = {s: p for s in symbols if (p := prepare_symbol(s)) is not None}
+    lines = [f"\n================ {market} (Walk-Forward | fetched={len(packs)}/{len(symbols)}) ================"]
+    candidates = [
+        ("ema50_ttl2d_base", 2.0, False),
+        ("partial_1r_rr20",  2.0, True),
+    ]
+
+    for name, rr, partial in candidates:
+        splits = []
+        for label, is_oos in [("FULL", None), ("IS_40d", "is"), ("OOS_20d", "oos")]:
+            per_sym = []
+            for _, pack in packs.items():
+                idx = pack["d5"].index
+                cutoff = idx.min() + (idx.max() - idx.min()) * (40.0 / 60.0)
+                start_ts = cutoff if is_oos == "oos" else None
+                end_ts = cutoff if is_oos == "is" else None
+                res = run_split(pack, rr=rr, partial_1r=partial, start_ts=start_ts, end_ts=end_ts)
+                if res["trades"] > 0:
+                    per_sym.append(res)
+            if not per_sym:
+                splits.append(f"{label}:0(N/A)")
+            else:
+                tot = sum(x["trades"] for x in per_sym)
+                w_win = sum(x["trades"] * x["win"] for x in per_sym) / tot
+                w_avg = sum(x["trades"] * x["avg_r"] for x in per_sym) / tot
+                splits.append(f"{label}:{tot}t/{w_win:.1f}%/{w_avg:+.3f}R")
+        lines.append(f"  {name:<18} | " + " | ".join(splits))
     return lines
 
 
 if __name__ == "__main__":
     us = ["NVDA", "AAPL", "TSLA", "MSFT", "META", "AMZN", "GOOGL", "AMD", "PLTR", "SMCI", "AVGO", "CRWD"]
     sa = ["1120.SR", "2222.SR", "2010.SR", "1180.SR", "2381.SR", "3008.SR", "1211.SR", "4190.SR"]
-    out = ["=== MTF v2 Strengthening Lab ==="]
-    out.extend(run_eval("US", us))
-    out.extend(run_eval("TASI", sa))
+    out = ["=== MTF Walk-Forward Check ==="]
+    out.extend(eval_market("US", us))
+    out.extend(eval_market("TASI", sa))
     text = "\n".join(out)
     print(text)
-    with open("mtf_v2_summary.log", "w", encoding="utf-8") as f:
+    with open("walk_forward_summary.log", "w", encoding="utf-8") as f:
         f.write(text + "\n")
