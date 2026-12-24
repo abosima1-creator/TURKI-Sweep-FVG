@@ -1,340 +1,431 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TURKI Sweep-FVG Radar</title>
-  <style>
-    :root {
-      --bg: #0b1220;
-      --card: #152033;
-      --border: #2a3b56;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --entry: #22c55e;
-      --prep: #f59e0b;
-      --sweep: #a78bfa;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .container { max-width: 1440px; margin: 0 auto; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
-    h1 { margin: 0; font-size: 1.35rem; color: var(--accent); }
-    .meta { font-size: 0.85rem; color: var(--muted); }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
-    button, input, select {
-      background: var(--card); color: var(--text); border: 1px solid var(--border);
-      padding: 8px 12px; border-radius: 8px; font-size: 0.88rem; cursor: pointer;
-    }
-    button.active { background: var(--accent); color: #0b1220; border-color: var(--accent); font-weight: 700; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-    .stat-label { font-size: 0.78rem; color: var(--muted); }
-    .stat-value { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
-    .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
-    table { width: 100%; border-collapse: collapse; text-align: right; font-size: 0.86rem; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    th { background: #101929; color: var(--muted); }
-    tbody tr:hover { filter: brightness(1.08); }
-    tbody tr.row-green { background: rgba(34, 197, 94, 0.14); border-right: 3px solid var(--entry); }
-    tbody tr.row-blue { background: rgba(56, 189, 248, 0.12); border-right: 3px solid var(--accent); }
-    tbody tr.row-yellow { background: rgba(245, 158, 11, 0.12); border-right: 3px solid var(--prep); }
-    tbody tr.row-gray { background: transparent; }
-    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; display: inline-block; }
-    .badge.ENTRY { background: rgba(34,197,94,0.2); color: var(--entry); }
-    .badge.PREP { background: rgba(245,158,11,0.2); color: var(--prep); }
-    .badge.SWEEP { background: rgba(167,139,250,0.2); color: var(--sweep); }
-    .badge.WAIT { background: rgba(148,163,184,0.18); color: var(--muted); }
-    .pos { color: var(--entry); }
-    .neg { color: #ef4444; }
-    .live-tag { color: var(--entry); font-size: 0.72rem; margin-right: 4px; font-weight: 700; }
-    .tv-btn { background: #1d4ed8; border-color: #2563eb; color: #fff; padding: 4px 8px; font-size: 0.78rem; border-radius: 6px; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>TURKI Sweep-FVG Radar</h1>
-        <div class="meta" id="updatedAt">جاري تحميل البيانات...</div>
-      </div>
-      <div class="controls">
-        <button id="btnSA" onclick="setMarket('SA')">السوق السعودي (تداول)</button>
-        <button id="btnUS" onclick="setMarket('US')">السوق الأمريكي (US)</button>
-        <button id="btnSound" class="active" onclick="toggleSound()">الصوت: مفعّل</button>
-        <button onclick="playBeep()">اختبار صوت</button>
-        <button id="btnAuto" class="active" onclick="toggleAuto()">تحديث تلقائي: 30ث</button>
-        <button onclick="loadSignals()">تحديث الآن</button>
-      </div>
-    </header>
+import csv
+import json
+import os
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
+import numpy as np
+import pandas as pd
+import yfinance as yf
 
-    <div class="controls">
-      <input type="text" id="searchInput" placeholder="ابحث بالرمز أو الاسم..." oninput="render()" />
-      <select id="stageFilter" onchange="render()">
-        <option value="ALL">كل الحالات</option>
-        <option value="ENTRY">إشارة دخول (ENTRY)</option>
-        <option value="PREP">تجهيز (PREP)</option>
-        <option value="SWEEP">سحب H (SWEEP)</option>
-      </select>
-      <input type="password" id="fhKeyInput" placeholder="Finnhub Key (اختياري لأسعار US اللحظية)" onchange="saveFhKey()" />
-    </div>
+HTF = "4h"
+STAGE_COLORS = {
+    "ENTRY": "green",
+    "PREP": "blue",
+    "SWEEP": "yellow",
+    "WAIT": "gray",
+}
 
-    <div class="stats" id="statsBar"></div>
+EXIT_MODE = os.environ.get("MTF_EXIT_MODE", "full_tp").strip().lower()
+if EXIT_MODE not in ("full_tp", "partial_1r"):
+    EXIT_MODE = "full_tp"
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>السهم / الاسم</th>
-            <th>الحالة</th>
-            <th>السعر</th>
-            <th>التغير %</th>
-            <th>RVOL</th>
-            <th>سحب H</th>
-            <th>BOS M</th>
-            <th>منطقة FVG</th>
-            <th>الشارت</th>
-          </tr>
-        </thead>
-        <tbody id="tbody"></tbody>
-      </table>
-    </div>
-  </div>
+MTF_RR = 2.0
+MTF_SL_ATR_MULT = 1.0
+MTF_ZONE_TTL_HOURS = 48
+MTF_LOOKBACK_HTF = 20
 
-  <script>
-    function readInitialMarket() {
-      const hashMatch = (window.location.hash || '').match(/market=(SA|US)/i);
-      if (hashMatch) return hashMatch[1].toUpperCase();
-      try {
-        const saved = localStorage.getItem('turki_radar_market');
-        if (saved === 'SA' || saved === 'US') return saved;
-      } catch (e) {}
-      return 'SA';
-    }
+SA_NAMES = {
+    "1120": "الراجحي",
+    "2222": "أرامكو",
+    "2010": "سابك",
+    "1180": "الأهلي",
+    "2381": "الحفر العربية",
+    "3008": "الكثيري",
+    "4200": "الدريس",
+    "7030": "زين السعودية",
+    "1211": "معادن",
+    "4002": "المواساة",
+    "4190": "جرير",
+    "1150": "الإنماء",
+}
 
-    let state = {
-      market: readInitialMarket(),
-      data: null,
-      auto: true,
-      sound: true,
-      timer: null,
-      seenSignals: new Set(),
-      initializedSignals: false
-    };
+DEFAULT_SA = [f"{k}.SR" for k in SA_NAMES.keys()]
+DEFAULT_US = [
+    "AAPL", "NVDA", "TSLA", "MSFT", "META", "AMZN", "GOOGL",
+    "PLTR", "AMD", "AVGO", "SMCI", "CRWD", "MSTR", "INUV", "WFF", "YMAT"
+]
 
-    try {
-      const savedKey = localStorage.getItem('turki_fh_key') || '';
-      if (savedKey) document.getElementById('fhKeyInput').value = savedKey;
-    } catch (e) {}
 
-    function saveFhKey() {
-      const val = (document.getElementById('fhKeyInput').value || '').trim();
-      try { localStorage.setItem('turki_fh_key', val); } catch (e) {}
-      if (val && state.market === 'US') loadSignals();
-    }
+def load_watchlist(path: str = "watchlist.txt"):
+    sa_syms, us_syms = [], []
+    if not os.path.exists(path):
+        return DEFAULT_SA, DEFAULT_US
+    with open(path, "r", encoding="utf-8") as f:
+        for line in f:
+            s = line.strip().upper()
+            if not s or s.startswith("#"):
+                continue
+            if s.endswith(".SR"):
+                if s not in sa_syms:
+                    sa_syms.append(s)
+            else:
+                if s not in us_syms:
+                    us_syms.append(s)
+    return (sa_syms or DEFAULT_SA), (us_syms or DEFAULT_US)
 
-    function syncMarketButtons() {
-      document.getElementById('btnSA').classList.toggle('active', state.market === 'SA');
-      document.getElementById('btnUS').classList.toggle('active', state.market === 'US');
-    }
 
-    function setMarket(m) {
-      state.market = m;
-      window.location.hash = `market=${m}`;
-      try { localStorage.setItem('turki_radar_market', m); } catch (e) {}
-      syncMarketButtons();
-      render();
-    }
-
-    function toggleSound() {
-      state.sound = !state.sound;
-      const btn = document.getElementById('btnSound');
-      btn.textContent = state.sound ? 'الصوت: مفعّل' : 'الصوت: مكتوم';
-      btn.classList.toggle('active', state.sound);
-    }
-
-    function playBeep() {
-      if (!state.sound) return;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        [660, 880, 1046].forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.value = freq;
-          const t0 = ctx.currentTime + idx * 0.12;
-          gain.gain.setValueAtTime(0.001, t0);
-          gain.gain.exponentialRampToValueAtTime(0.14, t0 + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(t0);
-          osc.stop(t0 + 0.24);
-        });
-      } catch (e) {}
-    }
-
-    function openTV(sym, market) {
-      const tvSym = market === 'SA' ? `TADAWUL:${sym}` : sym;
-      window.open(`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym)}`, '_blank');
-    }
-
-    function toggleAuto() {
-      state.auto = !state.auto;
-      const btn = document.getElementById('btnAuto');
-      btn.textContent = state.auto ? 'تحديث تلقائي: 30ث' : 'تحديث تلقائي: متوقف';
-      btn.classList.toggle('active', state.auto);
-      if (state.auto) startAuto();
-      else if (state.timer) { clearInterval(state.timer); state.timer = null; }
-    }
-
-    function startAuto() {
-      if (state.timer) clearInterval(state.timer);
-      state.timer = setInterval(() => { if (!document.hidden) loadSignals(); }, 30000);
-    }
-
-    async function refreshUSLiveQuotes() {
-      let key = '';
-      try { key = (localStorage.getItem('turki_fh_key') || '').trim(); } catch (e) {}
-      if (!key || !state.data || !Array.isArray(state.data.US)) return;
-      await Promise.all(state.data.US.map(async (r) => {
-        try {
-          const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(r.symbol)}&token=${encodeURIComponent(key)}`);
-          if (!res.ok) return;
-          const q = await res.json();
-          if (typeof q.c === 'number' && q.c > 0) {
-            r.price = Number(q.c.toFixed(2));
-            if (typeof q.dp === 'number') r.change_pct = Number(q.dp.toFixed(2));
-            r.price_source = 'finnhub_live';
-          }
-        } catch (e) {}
-      }));
-    }
-
-    function checkNewAlerts(payload) {
-      const all = [
-        ...(payload.SA || []).map(r => ({ ...r, m: 'SA' })),
-        ...(payload.US || []).map(r => ({ ...r, m: 'US' }))
-      ];
-      const currentKeys = new Set();
-      let newEntry = false;
-
-      for (const r of all) {
-        if (r.stage === 'ENTRY') {
-          const key = `${r.m}:${r.symbol}:ENTRY`;
-          currentKeys.add(key);
-          if (state.initializedSignals && !state.seenSignals.has(key)) newEntry = true;
+def fetch_finnhub_quote(symbol: str, api_key: str):
+    url = f"https://finnhub.io/api/v1/quote?symbol={urllib.parse.quote(symbol)}&token={urllib.parse.quote(api_key)}"
+    req = urllib.request.Request(url, headers={"User-Agent": "TURKI-Sweep-FVG/1.0"})
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    c = data.get("c")
+    if isinstance(c, (int, float)) and c > 0:
+        return {
+            "price": round(float(c), 2),
+            "change_pct": round(float(data.get("dp") or 0.0), 2),
         }
-      }
-      state.seenSignals = currentKeys;
-      state.initializedSignals = true;
-      if (newEntry) playBeep();
+    return None
+
+
+def _normalize_ohlc(df: pd.DataFrame) -> pd.DataFrame:
+    out = df.copy()
+    if isinstance(out.columns, pd.MultiIndex):
+        out.columns = out.columns.get_level_values(0)
+    rename_map = {}
+    for col in out.columns:
+        lc = str(col).lower()
+        if lc in ("open", "high", "low", "close", "volume"):
+            rename_map[col] = lc
+    out = out.rename(columns=rename_map)
+    return out.dropna(subset=["open", "high", "low", "close"]).sort_index()
+
+
+def build_4h_from_1h(df_1h: pd.DataFrame) -> pd.DataFrame:
+    return (
+        df_1h.resample("4h")
+        .agg({"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"})
+        .dropna(subset=["open", "high", "low", "close"])
+    )
+
+
+def compute_atr(df: pd.DataFrame, period: int = 14) -> pd.Series:
+    tr = pd.concat(
+        [
+            df["high"] - df["low"],
+            (df["high"] - df["close"].shift(1)).abs(),
+            (df["low"] - df["close"].shift(1)).abs(),
+        ],
+        axis=1,
+    ).max(axis=1)
+    return tr.rolling(period).mean()
+
+
+def find_pivots(df: pd.DataFrame, left: int = 2, right: int = 2):
+    lows = df["low"].values
+    highs = df["high"].values
+    pivot_lows, pivot_highs = [], []
+    for i in range(left, len(df) - right):
+        win_l = lows[i - left : i + right + 1]
+        win_h = highs[i - left : i + right + 1]
+        if lows[i] == np.min(win_l):
+            pivot_lows.append((i, float(lows[i])))
+        if highs[i] == np.max(win_h):
+            pivot_highs.append((i, float(highs[i])))
+    return pivot_lows, pivot_highs
+
+
+def detect_fvg_bull(df: pd.DataFrame, max_age_bars: int = 32):
+    n = len(df)
+    if n < 5:
+        return None
+    start_idx = max(3, n - max_age_bars)
+    for i in range(n - 1, start_idx - 1, -1):
+        low_curr = float(df["low"].iloc[i])
+        high_prev2 = float(df["high"].iloc[i - 2])
+        if low_curr > high_prev2:
+            gap_pct = (low_curr - high_prev2) / high_prev2 * 100.0 if high_prev2 > 0 else 0.0
+            if gap_pct >= 0.06:
+                sub_closes = df["close"].iloc[i + 1 :] if i + 1 < n else pd.Series(dtype=float)
+                if len(sub_closes) > 0 and float(sub_closes.min()) < high_prev2 * 0.993:
+                    continue
+                return {
+                    "bottom": round(high_prev2, 4),
+                    "top": round(low_curr, 4),
+                    "bars_ago": int(n - 1 - i),
+                }
+    return None
+
+
+def evaluate_mtf_signal(
+    df_1h: pd.DataFrame,
+    df_4h: pd.DataFrame,
+    df_5m: pd.DataFrame,
+    lookback_htf: int = MTF_LOOKBACK_HTF,
+    zone_ttl_hours: int = MTF_ZONE_TTL_HOURS,
+    sl_atr_mult: float = MTF_SL_ATR_MULT,
+    rr: float = MTF_RR,
+    exit_mode: str = EXIT_MODE,
+) -> dict | None:
+    if df_1h is None or df_1h.empty or df_4h is None or df_4h.empty or df_5m is None or df_5m.empty:
+        return None
+
+    h1 = _normalize_ohlc(df_1h)
+    h4 = _normalize_ohlc(df_4h)
+    m5 = _normalize_ohlc(df_5m)
+    if len(h1) < 55 or len(h4) < lookback_htf + 3 or len(m5) < 20:
+        return None
+
+    ema50_1h = h1["close"].ewm(span=50, adjust=False).mean()
+    last_1h_close = float(h1["close"].iloc[-1])
+    last_1h_ema50 = float(ema50_1h.iloc[-1])
+    trend_1h_ok = last_1h_close > last_1h_ema50
+
+    prev_low = h4["low"].shift(1).rolling(lookback_htf).min()
+    sweep_4h = (
+        (h4["low"] < prev_low)
+        & (h4["close"] > prev_low)
+        & (h4["close"] > h4["open"])
+    )
+    fvg_4h = h4["low"] > h4["high"].shift(2)
+
+    ttl = pd.Timedelta(hours=zone_ttl_hours)
+    last_ts = m5.index[-1]
+    zones = []
+    for i in range(lookback_htf + 2, len(h4)):
+        if bool(sweep_4h.iloc[i]) or bool(fvg_4h.iloc[i]):
+            ready_time = h4.index[i] + pd.Timedelta(hours=4)
+            if ready_time <= last_ts <= (ready_time + ttl):
+                zones.append({
+                    "ready_time": ready_time,
+                    "low": float(h4["low"].iloc[i]),
+                    "high": float(max(h4["open"].iloc[i], h4["close"].iloc[i])),
+                })
+
+    atr14 = compute_atr(m5, 14)
+    fvg_5m_series = m5["low"] > m5["high"].shift(2)
+    last_bar = m5.iloc[-1]
+    entry = float(last_bar["close"])
+    atr = float(atr14.iloc[-1]) if pd.notna(atr14.iloc[-1]) else 0.0
+
+    matched_zone = next((z for z in reversed(zones) if z["low"] <= entry <= z["high"]), None)
+    fvg_5m_ok = bool(fvg_5m_series.iloc[-1])
+
+    sl = round(entry - (sl_atr_mult * atr), 4) if atr > 0 else None
+    risk = (entry - sl) if (sl is not None and entry > sl) else 0.0
+    tp1 = round(entry + risk * 1.0, 4) if (exit_mode == "partial_1r" and risk > 0) else None
+    tp2 = round(entry + risk * rr, 4) if risk > 0 else None
+
+    is_entry = bool(trend_1h_ok and matched_zone is not None and fvg_5m_ok and risk > 0)
+    is_prep = bool(trend_1h_ok and len(zones) > 0)
+
+    return {
+        "is_entry": is_entry,
+        "is_prep": is_prep,
+        "active_zones_count": len(zones),
+        "trend_1h_ok": trend_1h_ok,
+        "exit_mode": exit_mode,
+        "timestamp": str(last_ts),
+        "entry": round(entry, 4),
+        "stop": sl,
+        "tp1": tp1,
+        "target": tp2,
+        "zone_low": round(matched_zone["low"], 4) if matched_zone else None,
+        "zone_high": round(matched_zone["high"], 4) if matched_zone else None,
+        "ema50_1h": round(last_1h_ema50, 4),
+        "atr14_5m": round(atr, 4),
     }
 
-    function cleanStageLabel(stageAr, stage) {
-      if (stage === 'SWEEP') return 'سحب H';
-      if (stage === 'ENTRY') return 'إشارة دخول';
-      if (stage === 'PREP') return 'تجهيز';
-      const base = (stageAr || stage || '')
-        .replace(/\s*\([^)]*\)/g, '')
-        .replace(/\b4h\b/gi, 'H')
-        .replace(/سحب\s*سيولة\s*H?/g, 'سحب H')
-        .trim();
-      return base || stage;
+
+def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
+    clean_sym = ticker.replace(".SR", "")
+    name_ar = SA_NAMES.get(clean_sym, clean_sym)
+
+    try:
+        df_1h = yf.download(ticker, period="60d", interval="1h", progress=False, auto_adjust=False, threads=False)
+        df_5m = yf.download(ticker, period="5d", interval="5m", progress=False, auto_adjust=False, threads=False)
+    except Exception:
+        return None
+
+    if df_1h is None or df_1h.empty or len(df_1h) < 55:
+        return None
+    if df_5m is None or df_5m.empty or len(df_5m) < 30:
+        return None
+
+    h1 = _normalize_ohlc(df_1h)
+    m5 = _normalize_ohlc(df_5m)
+    if len(h1) < 55 or len(m5) < 30:
+        return None
+
+    h4 = build_4h_from_1h(h1)
+    if len(h4) < 12:
+        return None
+
+    price = float(m5["close"].iloc[-1])
+    prev_close = float(m5["close"].iloc[-2]) if len(m5) >= 2 else price
+    chg_pct = ((price - prev_close) / prev_close * 100.0) if prev_close > 0 else 0.0
+    price_source = "yfinance"
+
+    if market == "US" and finnhub_key:
+        try:
+            q = fetch_finnhub_quote(clean_sym, finnhub_key)
+            if q:
+                price = q["price"]
+                chg_pct = q["change_pct"]
+                price_source = "finnhub_live"
+        except Exception:
+            pass
+
+    avg_vol = float(m5["volume"].tail(20).mean() or 0.0)
+    curr_vol = float(m5["volume"].iloc[-1] or 0.0)
+    rvol = round(curr_vol / avg_vol, 2) if avg_vol > 0 else 0.0
+
+    p_lows, _ = find_pivots(h4.iloc[:-1], left=2, right=2)
+    ref_low = p_lows[-1][1] if p_lows else float(h4["low"].iloc[-12:-1].min())
+    recent_4h = h4.iloc[-8:]
+    sweep_confirmed = bool((float(recent_4h["low"].min()) < ref_low) and (float(h4["close"].iloc[-1]) > ref_low))
+
+    _, p5_highs = find_pivots(m5.iloc[:-2], left=2, right=2)
+    last_minor_high = p5_highs[-1][1] if p5_highs else float(m5["high"].iloc[-12:-2].max())
+    bos_5m = bool(price > last_minor_high)
+
+    fvg = detect_fvg_bull(m5.tail(45), max_age_bars=32)
+
+    mtf = evaluate_mtf_signal(h1, h4, m5, exit_mode=EXIT_MODE)
+    if mtf is None:
+        return None
+
+    if mtf["is_entry"]:
+        stage = "ENTRY"
+        stage_ar = "إشارة دخول"
+        score = 98
+    elif mtf["is_prep"]:
+        stage = "PREP"
+        stage_ar = "تجهيز"
+        score = 78
+    elif sweep_confirmed:
+        stage = "SWEEP"
+        stage_ar = "سحب H"
+        score = 60
+    else:
+        stage = "WAIT"
+        stage_ar = "مراقبة"
+        score = 20
+
+    return {
+        "symbol": clean_sym,
+        "name_ar": name_ar,
+        "market": market,
+        "price": round(price, 2),
+        "change_pct": round(chg_pct, 2),
+        "price_source": price_source,
+        "rvol": rvol,
+        "sweep_4h": sweep_confirmed,
+        "bos_5m": bos_5m,
+        "fvg": fvg,
+        "stage": stage,
+        "stage_ar": stage_ar,
+        "score": score,
+        "exit_mode": EXIT_MODE,
+        "row_color": STAGE_COLORS.get(stage, "gray"),
+        "stop": mtf["stop"],
+        "tp1": mtf["tp1"],
+        "target": mtf["target"],
+        "zone_low": mtf["zone_low"],
+        "zone_high": mtf["zone_high"],
+        "ema50_1h": mtf["ema50_1h"],
     }
 
-    async function loadSignals() {
-      try {
-        const res = await fetch('signals.json?t=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        state.data = await res.json();
-        await refreshUSLiveQuotes();
-        checkNewAlerts(state.data);
-        const localTime = new Date().toLocaleTimeString('ar-SA');
-        document.getElementById('updatedAt').textContent =
-          `آخر تحديث: ${state.data.updated_at} • فحص المتصفح: ${localTime}`;
-        render();
-      } catch (e) {
-        document.getElementById('updatedAt').textContent = 'تعذر تحميل signals.json — شغّل GitHub Actions أولاً.';
-      }
+
+def append_entry_history(rows, ts_utc: str, path: str = "signals_history.csv"):
+    entries = [r for r in rows if r.get("stage") == "ENTRY"]
+    if not entries:
+        return
+    file_exists = os.path.exists(path)
+    fields = ["ts_utc", "market", "symbol", "name_ar", "price", "stop", "tp1", "target", "exit_mode", "rvol", "score"]
+    with open(path, "a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=fields)
+        if not file_exists:
+            w.writeheader()
+        for r in entries:
+            w.writerow({
+                "ts_utc": ts_utc,
+                "market": r["market"],
+                "symbol": r["symbol"],
+                "name_ar": r["name_ar"],
+                "price": r["price"],
+                "stop": r.get("stop"),
+                "tp1": r.get("tp1"),
+                "target": r.get("target"),
+                "exit_mode": r.get("exit_mode", EXIT_MODE),
+                "rvol": r["rvol"],
+                "score": r["score"],
+            })
+
+
+def send_telegram_entries(rows, ts_utc: str):
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat_id:
+        return
+    entries = [r for r in rows if r.get("stage") == "ENTRY"][:8]
+    if not entries:
+        return
+    lines = [f"🚨 <b>TURKI MTF ENTRY</b> ({EXIT_MODE} | {ts_utc})"]
+    for r in entries:
+        tp_txt = f"TP1 {r['tp1']} / TP2 {r['target']}" if r.get("tp1") else f"TP {r['target']}"
+        lines.append(
+            f"• <b>{r['symbol']}</b> [{r['market']}] — دخول {r['price']} | وقف {r['stop']} | {tp_txt}"
+        )
+    msg = "\n".join(lines)
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    data = urllib.parse.urlencode({
+        "chat_id": chat_id,
+        "text": msg,
+        "parse_mode": "HTML",
+        "disable_web_page_preview": "true",
+    }).encode("utf-8")
+    try:
+        req = urllib.request.Request(url, data=data, method="POST")
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            resp.read()
+    except Exception:
+        pass
+
+
+def main():
+    sa_syms, us_syms = load_watchlist("watchlist.txt")
+    finnhub_key = os.environ.get("FINNHUB_API_KEY", "").strip()
+    sa_rows, us_rows = [], []
+
+    tasks = [(s, "SA") for s in sa_syms] + [(s, "US") for s in us_syms]
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        futures = {
+            ex.submit(analyze_symbol, sym, mkt, finnhub_key): (sym, mkt)
+            for sym, mkt in tasks
+        }
+        for fut in as_completed(futures):
+            try:
+                res = fut.result()
+                if res:
+                    if res["market"] == "SA":
+                        sa_rows.append(res)
+                    else:
+                        us_rows.append(res)
+            except Exception:
+                continue
+
+    sa_rows.sort(key=lambda x: (x["score"], x["rvol"]), reverse=True)
+    us_rows.sort(key=lambda x: (x["score"], x["rvol"]), reverse=True)
+
+    ts_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    payload = {
+        "updated_at": ts_utc,
+        "strategy": f"MTF {HTF} Zone (48h) + 1H EMA50 + 5M FVG ({EXIT_MODE})",
+        "SA": sa_rows,
+        "US": us_rows,
     }
 
-    function render() {
-      if (!state.data) return;
-      const rowsAll = state.data[state.market] || [];
-      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-      const sf = document.getElementById('stageFilter').value;
+    with open("signals.json", "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
 
-      const rows = rowsAll.filter(r => {
-        const hay = `${r.symbol} ${r.name_ar || ''}`.toLowerCase();
-        if (q && !hay.includes(q)) return false;
-        if (sf !== 'ALL' && r.stage !== sf) return false;
-        return true;
-      });
+    all_rows = sa_rows + us_rows
+    append_entry_history(all_rows, ts_utc, "signals_history.csv")
+    send_telegram_entries(all_rows, ts_utc)
+    print(f"Saved signals.json ({HTF} | {EXIT_MODE}) -> SA: {len(sa_rows)}, US: {len(us_rows)}")
 
-      const entryN = rowsAll.filter(r => r.stage === 'ENTRY').length;
-      const prepN = rowsAll.filter(r => r.stage === 'PREP').length;
-      const sweepN = rowsAll.filter(r => r.stage === 'SWEEP').length;
 
-      document.getElementById('statsBar').innerHTML = `
-        <div class="stat-card"><div class="stat-label">إشارة دخول (ENTRY)</div><div class="stat-value pos">${entryN}</div></div>
-        <div class="stat-card"><div class="stat-label">تجهيز (PREP)</div><div class="stat-value" style="color:var(--prep)">${prepN}</div></div>
-        <div class="stat-card"><div class="stat-label">سحب H</div><div class="stat-value" style="color:var(--sweep)">${sweepN}</div></div>
-      `;
-
-      document.getElementById('tbody').innerHTML = rows.map(r => {
-        const fvgTxt = r.fvg ? `${r.fvg.bottom} - ${r.fvg.top}` : '-';
-        const chgCls = r.change_pct >= 0 ? 'pos' : 'neg';
-        const liveBadge = r.price_source === 'finnhub_live' ? '<span class="live-tag">● مباشر</span>' : '';
-        const colorKey = r.row_color || (r.stage === 'ENTRY' ? 'green' : r.stage === 'PREP' ? 'blue' : r.stage === 'SWEEP' ? 'yellow' : 'gray');
-        const rowCls = `row-${colorKey}`;
-        const stageText = cleanStageLabel(r.stage_ar, r.stage);
-        return `
-          <tr class="${rowCls}">
-            <td><strong>${r.symbol}</strong><div class="meta">${r.name_ar || ''}</div></td>
-            <td><span class="badge ${r.stage}">${stageText}</span></td>
-            <td dir="ltr">${r.price}${liveBadge}</td>
-            <td class="${chgCls}" dir="ltr">${r.change_pct >= 0 ? '+' : ''}${r.change_pct}%</td>
-            <td dir="ltr">${r.rvol}x</td>
-            <td>${r.sweep_4h ? '✓' : '—'}</td>
-            <td>${r.bos_5m ? '✓' : '—'}</td>
-            <td dir="ltr">${fvgTxt}</td>
-            <td><button class="tv-btn" onclick="openTV('${r.symbol}', '${state.market}')">TV</button></td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    syncMarketButtons();
-    loadSignals();
-    startAuto();
-  </script>
-</body>
-</html>
-```[cite: 2, 8, 9]
-
----
-
-### الملف الثاني: `STRATEGY.md`
-
-```markdown
-# TURKI Sweep-FVG — توثيق الاستراتيجية
-
-استراتيجية متعددة الأطر الزمنية تعتمد على رصد مناطق الطلب على الإطار الأعلى (H)، ثم التحقق من الاتجاه الصاعد على الساعة، وانتظار فجوة دخول مؤكدة على الإطار الأدنى (M) مع إدارة مخاطرة ثابتة.
-
-## القواعد المعتمدة
-- **منطقة الطلب (H):** سحب سيولة أو فجوة صاعدة من شموع مغلقة بصلاحية 48 ساعة.
-- **فلتر الاتجاه (1H):** إغلاق الساعة أعلى من `EMA50`.
-- **إشارة التنفيذ (M):** فجوة صاعدة داخل المنطقة الفعالة.
-- **الوقف والهدف:** وقف `1.0 * ATR14`، مع وضعين للخروج: `full_tp` (هدف كامل عند `RR = 2.0`) أو `partial_1r` (جني 50% عند `1R` ونقل الوقف للدخول مع استهداف `RR = 2.0`).
-
-## ألوان الصفوف
-- **أخضر (`ENTRY`):** إشارة دخول مكتملة.
-- **أزرق (`PREP`):** تجهيز.
-- **أصفر (`SWEEP`):** سحب H مؤكد.
-- **رمادي (`WAIT`):** مراقبة.
-```[cite: 2, 3, 8, 9]
-
-هل تحب نضيف عموداً مختصراً لـ `SL / TP` في جدول `index.html` لصفوف `ENTRY` فقط؟
+if __name__ == "__main__":
+    main()
