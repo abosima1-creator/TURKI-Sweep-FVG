@@ -90,7 +90,7 @@
         <div class="guide-box"><strong>1. عنصر السحب (H):</strong> رصد سحب السيولة أو تكوّن فجوة طلب على الإطار الأعلى، ويُحتسب ضمن نافذة صلاحية محددة.</div>
         <div class="guide-box"><strong>2. فلتر الاتجاه:</strong> اشتراط بقاء السعر أعلى من متوسط الاتجاه المرجعي لتجنب الدخول عكس الموجة.</div>
         <div class="guide-box"><strong>3. عنصر التنفيذ (M):</strong> ظهور فجوة صاعدة داخل المنطقة الفعالة لتحديد نقطة الدخول والوقف والهدف.</div>
-        <div class="guide-box"><strong>4. ألوان الصفوف:</strong> أخضر للدخول (ENTRY)، أزرق للتجهيز (PREP)، أصفر لسحب السيولة (SWEEP)، رمادي للمراقبة (WAIT).</div>
+        <div class="guide-box"><strong>4. ألوان الصفوف:</strong> أخضر للدخول (ENTRY)، أزرق للتجهيز (PREP)، أصفر لسحب H (SWEEP)، رمادي للمراقبة (WAIT).</div>
       </div>
     </section>
 
@@ -100,7 +100,7 @@
         <option value="ALL">كل الحالات</option>
         <option value="ENTRY">إشارة دخول (ENTRY)</option>
         <option value="PREP">تجهيز (PREP)</option>
-        <option value="SWEEP">سحب سيولة H (SWEEP)</option>
+        <option value="SWEEP">سحب H (SWEEP)</option>
       </select>
       <input type="password" id="fhKeyInput" placeholder="Finnhub Key (اختياري لأسعار US اللحظية)" onchange="saveFhKey()" />
     </div>
@@ -266,7 +266,14 @@
     }
 
     function cleanStageLabel(stageAr, stage) {
-      const base = (stageAr || stage || '').replace(/\s*\([^)]*\)/g, '').trim();
+      if (stage === 'SWEEP') return 'سحب H';
+      if (stage === 'ENTRY') return 'إشارة دخول';
+      if (stage === 'PREP') return 'تجهيز';
+      const base = (stageAr || stage || '')
+        .replace(/\s*\([^)]*\)/g, '')
+        .replace(/\b4h\b/gi, 'H')
+        .replace(/سحب\s*سيولة\s*H?/g, 'سحب H')
+        .trim();
       return base || stage;
     }
 
@@ -306,7 +313,7 @@
       document.getElementById('statsBar').innerHTML = `
         <div class="stat-card"><div class="stat-label">إشارة دخول (ENTRY)</div><div class="stat-value pos">${entryN}</div></div>
         <div class="stat-card"><div class="stat-label">تجهيز (PREP)</div><div class="stat-value" style="color:var(--prep)">${prepN}</div></div>
-        <div class="stat-card"><div class="stat-label">سحب سيولة H</div><div class="stat-value" style="color:var(--sweep)">${sweepN}</div></div>
+        <div class="stat-card"><div class="stat-label">سحب H</div><div class="stat-value" style="color:var(--sweep)">${sweepN}</div></div>
       `;
 
       document.getElementById('tbody').innerHTML = rows.map(r => {
@@ -338,6 +345,4 @@
   </script>
 </body>
 </html>
-```[cite: 2, 8]
-
-ملاحظة: في `scanner.py` عندك لا تزال `stage_ar` ترجع نصوصاً مثل `"إشارة دخول (4H+1H+5M)"` و`"تجهيز (منطقة 4H + EMA50)"`، ودالة `cleanStageLabel` في `index.html` تنظف الأقواس تلقائياً حتى لا تظهر أي فواصل داخل الجدول[cite: 2, 3, 8].
+```[cite: 2, 8, 9]
