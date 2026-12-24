@@ -1,13 +1,22 @@
 import csv
 import json
 import os
-import urllib.request
 import urllib.parse
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 import yfinance as yf
+
+EXIT_MODE = os.environ.get("MTF_EXIT_MODE", "full_tp").strip().lower()
+if EXIT_MODE not in ("full_tp", "partial_1r"):
+    EXIT_MODE = "full_tp"
+
+MTF_RR = 2.0
+MTF_SL_ATR_MULT = 1.0
+MTF_ZONE_TTL_HOURS = 48
+MTF_LOOKBACK_4H = 20
 
 SA_NAMES = {
     "1120": "الراجحي",
@@ -63,9 +72,34 @@ def fetch_finnhub_quote(symbol: str, api_key: str):
     return None
 
 
+def _normalize_ohlc(df: pd.DataFrame) -> pd.DataFrame:
+    out = df.copy()
+    if isinstance(out.columns, pd.MultiIndex):
+        out.columns = out.columns.get_level_values(0)
+    rename_map = {}
+    for col in out.columns:
+        lc = str(col).lower()
+        if lc in ("open", "high", "low", "close", "volume"):
+            rename_map[col] = lc
+    out = out.rename(columns=rename_map)
+    return out.dropna(subset=["open", "high", "low", "close"]).sort_index()
+
+
+def compute_atr(df: pd.DataFrame, period: int = 14) -> pd.Series:
+    tr = pd.concat(
+        [
+            df["high"] - df["low"],
+            (df["high"] - df["close"].shift(1)).abs(),
+            (df["low"] - df["close"].shift(1)).abs(),
+        ],
+        axis=1,
+    ).max(axis=1)
+    return tr.rolling(period).mean()
+
+
 def find_pivots(df: pd.DataFrame, left: int = 2, right: int = 2):
-    lows = df["Low"].values
-    highs = df["High"].values
+    lows = df["low"].values
+    highs = df["high"].values
     pivot_lows, pivot_highs = [], []
     for i in range(left, len(df) - right):
         win_l = lows[i - left : i + right + 1]
@@ -83,12 +117,12 @@ def detect_fvg_bull(df: pd.DataFrame, max_age_bars: int = 32):
         return None
     start_idx = max(3, n - max_age_bars)
     for i in range(n - 1, start_idx - 1, -1):
-        low_curr = float(df["Low"].iloc[i])
-        high_prev2 = float(df["High"].iloc[i - 2])
+        low_curr = float(df["low"].iloc[i])
+        high_prev2 = float(df["high"].iloc[i - 2])
         if low_curr > high_prev2:
             gap_pct = (low_curr - high_prev2) / high_prev2 * 100.0 if high_prev2 > 0 else 0.0
             if gap_pct >= 0.06:
-                sub_closes = df["Close"].iloc[i + 1 :] if i + 1 < n else pd.Series(dtype=float)
+                sub_closes = df["close"].iloc[i + 1 :] if i + 1 < n else pd.Series(dtype=float)
                 if len(sub_closes) > 0 and float(sub_closes.min()) < high_prev2 * 0.993:
                     continue
                 return {
@@ -100,12 +134,98 @@ def detect_fvg_bull(df: pd.DataFrame, max_age_bars: int = 32):
 
 
 def compute_vwap(df: pd.DataFrame) -> float:
-    vol = df["Volume"].fillna(0.0)
+    vol = df["volume"].fillna(0.0)
     total_vol = float(vol.sum())
     if total_vol <= 0:
-        return float(df["Close"].iloc[-1])
-    typical = (df["High"] + df["Low"] + df["Close"]) / 3.0
+        return float(df["close"].iloc[-1])
+    typical = (df["high"] + df["low"] + df["close"]) / 3.0
     return float((typical * vol).sum() / total_vol)
+
+
+def evaluate_mtf_signal(
+    df_1h: pd.DataFrame,
+    df_5m: pd.DataFrame,
+    lookback_4h: int = MTF_LOOKBACK_4H,
+    zone_ttl_hours: int = MTF_ZONE_TTL_HOURS,
+    sl_atr_mult: float = MTF_SL_ATR_MULT,
+    rr: float = MTF_RR,
+    exit_mode: str = EXIT_MODE,
+) -> dict | None:
+    if df_1h is None or df_1h.empty or df_5m is None or df_5m.empty:
+        return None
+
+    h1 = _normalize_ohlc(df_1h)
+    m5 = _normalize_ohlc(df_5m)
+    if len(h1) < 55 or len(m5) < 20:
+        return None
+
+    ema50_1h = h1["close"].ewm(span=50, adjust=False).mean()
+    last_1h_close = float(h1["close"].iloc[-1])
+    last_1h_ema50 = float(ema50_1h.iloc[-1])
+    trend_1h_ok = last_1h_close > last_1h_ema50
+
+    df_4h = (
+        h1.resample("4h")
+        .agg({"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"})
+        .dropna()
+    )
+    if len(df_4h) < lookback_4h + 3:
+        return None
+
+    prev_low = df_4h["low"].shift(1).rolling(lookback_4h).min()
+    sweep_4h = (
+        (df_4h["low"] < prev_low)
+        & (df_4h["close"] > prev_low)
+        & (df_4h["close"] > df_4h["open"])
+    )
+    fvg_4h = df_4h["low"] > df_4h["high"].shift(2)
+
+    ttl = pd.Timedelta(hours=zone_ttl_hours)
+    last_ts = m5.index[-1]
+    zones = []
+    for i in range(lookback_4h + 2, len(df_4h)):
+        if bool(sweep_4h.iloc[i]) or bool(fvg_4h.iloc[i]):
+            ready_time = df_4h.index[i] + pd.Timedelta(hours=4)
+            if ready_time <= last_ts <= (ready_time + ttl):
+                zones.append({
+                    "ready_time": ready_time,
+                    "low": float(df_4h["low"].iloc[i]),
+                    "high": float(max(df_4h["open"].iloc[i], df_4h["close"].iloc[i])),
+                })
+
+    atr14 = compute_atr(m5, 14)
+    fvg_5m_series = m5["low"] > m5["high"].shift(2)
+    last_bar = m5.iloc[-1]
+    entry = float(last_bar["close"])
+    atr = float(atr14.iloc[-1]) if pd.notna(atr14.iloc[-1]) else 0.0
+
+    matched_zone = next((z for z in reversed(zones) if z["low"] <= entry <= z["high"]), None)
+    fvg_5m_ok = bool(fvg_5m_series.iloc[-1])
+
+    sl = round(entry - (sl_atr_mult * atr), 4) if atr > 0 else None
+    risk = (entry - sl) if (sl is not None and entry > sl) else 0.0
+    tp1 = round(entry + risk * 1.0, 4) if (exit_mode == "partial_1r" and risk > 0) else None
+    tp2 = round(entry + risk * rr, 4) if risk > 0 else None
+
+    is_entry = bool(trend_1h_ok and matched_zone is not None and fvg_5m_ok and risk > 0)
+    is_prep = bool(trend_1h_ok and len(zones) > 0)
+
+    return {
+        "is_entry": is_entry,
+        "is_prep": is_prep,
+        "active_zones_count": len(zones),
+        "trend_1h_ok": trend_1h_ok,
+        "exit_mode": exit_mode,
+        "timestamp": str(last_ts),
+        "entry": round(entry, 4),
+        "stop": sl,
+        "tp1": tp1,
+        "target": tp2,
+        "zone_low": round(matched_zone["low"], 4) if matched_zone else None,
+        "zone_high": round(matched_zone["high"], 4) if matched_zone else None,
+        "ema50_1h": round(last_1h_ema50, 4),
+        "atr14_5m": round(atr, 4),
+    }
 
 
 def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
@@ -113,34 +233,31 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
     name_ar = SA_NAMES.get(clean_sym, clean_sym)
 
     try:
-        df_1h = yf.download(ticker, period="30d", interval="1h", progress=False, auto_adjust=False)
-        df_5m = yf.download(ticker, period="3d", interval="5m", progress=False, auto_adjust=False)
+        df_1h = yf.download(ticker, period="60d", interval="1h", progress=False, auto_adjust=False, threads=False)
+        df_5m = yf.download(ticker, period="5d", interval="5m", progress=False, auto_adjust=False, threads=False)
     except Exception:
         return None
 
-    if df_1h is None or df_1h.empty or len(df_1h) < 35:
+    if df_1h is None or df_1h.empty or len(df_1h) < 55:
         return None
     if df_5m is None or df_5m.empty or len(df_5m) < 30:
         return None
 
-    if isinstance(df_1h.columns, pd.MultiIndex):
-        df_1h.columns = [c[0] for c in df_1h.columns]
-    if isinstance(df_5m.columns, pd.MultiIndex):
-        df_5m.columns = [c[0] for c in df_5m.columns]
-
-    df_1h = df_1h.dropna(subset=["Open", "High", "Low", "Close"]).copy()
-    df_5m = df_5m.dropna(subset=["Open", "High", "Low", "Close"]).copy()
+    h1 = _normalize_ohlc(df_1h)
+    m5 = _normalize_ohlc(df_5m)
+    if len(h1) < 55 or len(m5) < 30:
+        return None
 
     df_4h = (
-        df_1h.resample("4h")
-        .agg({"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"})
+        h1.resample("4h")
+        .agg({"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"})
         .dropna()
     )
     if len(df_4h) < 12:
         return None
 
-    price = float(df_5m["Close"].iloc[-1])
-    prev_close = float(df_5m["Close"].iloc[-2]) if len(df_5m) >= 2 else price
+    price = float(m5["close"].iloc[-1])
+    prev_close = float(m5["close"].iloc[-2]) if len(m5) >= 2 else price
     chg_pct = ((price - prev_close) / prev_close * 100.0) if prev_close > 0 else 0.0
     price_source = "yfinance"
 
@@ -150,173 +267,4 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
             if q:
                 price = q["price"]
                 chg_pct = q["change_pct"]
-                price_source = "finnhub_live"
-        except Exception:
-            pass
-
-    # مؤشرات الاتجاه والسيولة
-    ema50_4h = float(df_4h["Close"].ewm(span=min(50, len(df_4h)), adjust=False).mean().iloc[-1])
-    trend_4h_ok = price >= ema50_4h * 0.94
-
-    vwap_5m = compute_vwap(df_5m.tail(78))
-    above_vwap = price >= vwap_5m * 0.995
-
-    avg_vol = float(df_5m["Volume"].tail(20).mean() or 0.0)
-    curr_vol = float(df_5m["Volume"].iloc[-1] or 0.0)
-    rvol = round(curr_vol / avg_vol, 2) if avg_vol > 0 else 0.0
-    rvol_ok = rvol >= 1.2
-
-    # 1) سحب السيولة على 4H (آخر 8 شمعات)
-    p_lows, _ = find_pivots(df_4h.iloc[:-1], left=2, right=2)
-    ref_low = p_lows[-1][1] if p_lows else float(df_4h["Low"].iloc[-12:-1].min())
-    recent_4h = df_4h.iloc[-8:]
-    swept_low = float(recent_4h["Low"].min()) < ref_low
-    closed_above_low = float(df_4h["Close"].iloc[-1]) > ref_low
-    sweep_confirmed = bool(swept_low and closed_above_low)
-
-    # 2) تحول الهيكل (BOS) على 5m
-    _, p5_highs = find_pivots(df_5m.iloc[:-2], left=2, right=2)
-    last_minor_high = p5_highs[-1][1] if p5_highs else float(df_5m["High"].iloc[-12:-2].max())
-    bos_5m = bool(price > last_minor_high)
-
-    # 3) فجوة القيمة العادلة (FVG) صاعدة على 5m
-    fvg = detect_fvg_bull(df_5m.tail(45), max_age_bars=32)
-    in_fvg = False
-    retest_ok = False
-    if fvg:
-        in_fvg = (fvg["bottom"] * 0.997) <= price <= (fvg["top"] * 1.008)
-        recent_low_5m = float(df_5m["Low"].tail(6).min())
-        retest_ok = recent_low_5m <= fvg["top"] and price >= fvg["bottom"]
-
-    # تقييم الحالة مباشرة بدون حساب وقف أو هدف أو R:R
-    quality_pass = bool(trend_4h_ok and above_vwap and rvol_ok)
-
-    if sweep_confirmed and bos_5m and fvg and (in_fvg or retest_ok) and quality_pass:
-        stage = "ENTRY"
-        stage_ar = "إشارة دخول (FVG + RVOL/VWAP)"
-        score = 98
-    elif sweep_confirmed and bos_5m and fvg and trend_4h_ok:
-        stage = "PREP"
-        stage_ar = "تجهيز (انتظار عودة لـ FVG)"
-        score = 82 if quality_pass else 72
-    elif sweep_confirmed:
-        stage = "SWEEP"
-        stage_ar = "سحب سيولة 4H مؤكد"
-        score = 60
-    else:
-        stage = "WAIT"
-        stage_ar = "مراقبة"
-        score = 20
-
-    return {
-        "symbol": clean_sym,
-        "name_ar": name_ar,
-        "market": market,
-        "price": round(price, 2),
-        "change_pct": round(chg_pct, 2),
-        "price_source": price_source,
-        "rvol": rvol,
-        "sweep_4h": sweep_confirmed,
-        "bos_5m": bos_5m,
-        "fvg": fvg,
-        "stage": stage,
-        "stage_ar": stage_ar,
-        "score": score,
-    }
-
-
-def append_entry_history(rows, ts_utc: str, path: str = "signals_history.csv"):
-    entries = [r for r in rows if r.get("stage") == "ENTRY"]
-    if not entries:
-        return
-    file_exists = os.path.exists(path)
-    fields = ["ts_utc", "market", "symbol", "name_ar", "price", "rvol", "score"]
-    with open(path, "a", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=fields)
-        if not file_exists:
-            w.writeheader()
-        for r in entries:
-            w.writerow({
-                "ts_utc": ts_utc,
-                "market": r["market"],
-                "symbol": r["symbol"],
-                "name_ar": r["name_ar"],
-                "price": r["price"],
-                "rvol": r["rvol"],
-                "score": r["score"],
-            })
-
-
-def send_telegram_entries(rows, ts_utc: str):
-    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
-    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
-    if not token or not chat_id:
-        return
-    entries = [r for r in rows if r.get("stage") == "ENTRY"][:8]
-    if not entries:
-        return
-    lines = [f"🚨 <b>TURKI Sweep-FVG ENTRY</b> ({ts_utc})"]
-    for r in entries:
-        lines.append(
-            f"• <b>{r['symbol']}</b> [{r['market']}] — سعر {r['price']} | RVOL {r['rvol']}x"
-        )
-    msg = "\n".join(lines)
-    url = f"https://api.telegram.org/bot{token}/sendMessage"
-    data = urllib.parse.urlencode({
-        "chat_id": chat_id,
-        "text": msg,
-        "parse_mode": "HTML",
-        "disable_web_page_preview": "true",
-    }).encode("utf-8")
-    try:
-        req = urllib.request.Request(url, data=data, method="POST")
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            resp.read()
-    except Exception:
-        pass
-
-
-def main():
-    sa_syms, us_syms = load_watchlist("watchlist.txt")
-    finnhub_key = os.environ.get("FINNHUB_API_KEY", "").strip()
-    sa_rows, us_rows = [], []
-
-    tasks = [(s, "SA") for s in sa_syms] + [(s, "US") for s in us_syms]
-    with ThreadPoolExecutor(max_workers=8) as ex:
-        futures = {
-            ex.submit(analyze_symbol, sym, mkt, finnhub_key): (sym, mkt)
-            for sym, mkt in tasks
-        }
-        for fut in as_completed(futures):
-            try:
-                res = fut.result()
-                if res:
-                    if res["market"] == "SA":
-                        sa_rows.append(res)
-                    else:
-                        us_rows.append(res)
-            except Exception:
-                continue
-
-    sa_rows.sort(key=lambda x: (x["score"], x["rvol"]), reverse=True)
-    us_rows.sort(key=lambda x: (x["score"], x["rvol"]), reverse=True)
-
-    ts_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    payload = {
-        "updated_at": ts_utc,
-        "strategy": "4H Sweep + 5m BOS + FVG (Fast Live — No Stop/Target)",
-        "SA": sa_rows,
-        "US": us_rows,
-    }
-
-    with open("signals.json", "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=2)
-
-    all_rows = sa_rows + us_rows
-    append_entry_history(all_rows, ts_utc, "signals_history.csv")
-    send_telegram_entries(all_rows, ts_utc)
-    print(f"Saved signals.json -> SA: {len(sa_rows)}, US: {len(us_rows)}")
-
-
-if __name__ == "__main__":
-    main()
+                price_source = "finnhub
