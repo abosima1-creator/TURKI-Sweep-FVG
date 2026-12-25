@@ -59,9 +59,9 @@ def call_gemini(payload):
   ])
 
   url = (
-      "https://generativelanguage.googleapis.com/v1beta/models/"
-      f"gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
-  )
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        f"gemini-3.5-flash-lite:generateContent?key={GEMINI_API_KEY}"
+    )
   body = {
       "system_instruction": {"parts": [{"text": system_prompt}]},
       "contents": [{
