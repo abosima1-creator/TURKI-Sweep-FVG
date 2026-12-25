@@ -166,6 +166,7 @@
       top: 0;
     }
     tr.entry-row { background: rgba(16, 185, 129, 0.08); }
+    tr.sweep-row { background: rgba(245, 158, 11, 0.06); }
     .badge {
       display: inline-block;
       padding: 2px 9px;
@@ -229,7 +230,7 @@
       <select id="status-filter">
         <option value="ALL">كل الحالات</option>
         <option value="ENTRY">إشارة دخول (ENTRY)</option>
-        <option value="PREP">تجهيز (PREP)</option>
+        <option value="PREP">تجهيز / سحب H (PREP)</option>
         <option value="WAIT">انتظار / أخرى</option>
       </select>
     </div>
@@ -328,27 +329,50 @@
       }
 
       function normalizeRows(json) {
-        const list = Array.isArray(json)
-          ? json
-          : Array.isArray(json?.signals)
-          ? json.signals
-          : Array.isArray(json?.rows)
-          ? json.rows
-          : [];
+        let list = [];
 
-        return list.filter((r) => {
-          const m = String(r.market || r.exchange || "").toUpperCase();
-          if (state.market === "SA") {
-            return m === "SA" || m === "TADAWUL" || String(r.symbol || "").endsWith(".SR");
+        if (Array.isArray(json)) {
+          list = json;
+        } else if (json && typeof json === "object") {
+          if (state.market === "SA" && Array.isArray(json.SA)) {
+            list = json.SA;
+          } else if (state.market === "US" && Array.isArray(json.US)) {
+            list = json.US;
+          } else {
+            const merged = json.signals || json.rows || json.data || json.items || [];
+            list = Array.isArray(merged) ? merged : [];
           }
-          return m !== "SA" && m !== "TADAWUL" && !String(r.symbol || "").endsWith(".SR");
-        });
+        }
+
+        return list
+          .filter((r) => r && typeof r === "object")
+          .filter((r) => {
+            const m = String(r.market || r.exchange || "").toUpperCase();
+            if (state.market === "SA") {
+              return m === "SA" || m === "TADAWUL" || String(r.symbol || "").endsWith(".SR");
+            }
+            return m !== "SA" && m !== "TADAWUL" && !String(r.symbol || "").endsWith(".SR");
+          })
+          .map((r) => {
+            const fvgObj = r.fvg && typeof r.fvg === "object" ? r.fvg : null;
+            const fvgText = fvgObj
+              ? `${fvgObj.bottom ?? "-"} - ${fvgObj.top ?? "-"}`
+              : (r.fvg_zone || r.fvg || "-");
+
+            return {
+              ...r,
+              sweep_h: Boolean(r.sweep_4h ?? r.sweep_h ?? r.sweep),
+              bos_m: Boolean(r.bos_5m ?? r.bos_m ?? r.bos),
+              fvg_zone: fvgText,
+              status: r.stage_ar || r.stage || r.status || "انتظار"
+            };
+          });
       }
 
       function classifyStatus(row) {
-        const s = String(row.status || row.signal || "").toUpperCase();
+        const s = String(row.stage || row.status || row.signal || "").toUpperCase();
         if (s.includes("ENTRY") || s.includes("دخول")) return "ENTRY";
-        if (s.includes("PREP") || s.includes("تجهيز")) return "PREP";
+        if (s.includes("PREP") || s.includes("SWEEP") || s.includes("تجهيز") || s.includes("سحب")) return "PREP";
         return "WAIT";
       }
 
@@ -376,7 +400,7 @@
 
         const entryCount = state.rows.filter((r) => classifyStatus(r) === "ENTRY").length;
         const prepCount = state.rows.filter((r) => classifyStatus(r) === "PREP").length;
-        const sweepCount = state.rows.filter((r) => Boolean(r.sweep || r.sweep_h)).length;
+        const sweepCount = state.rows.filter((r) => Boolean(r.sweep_h)).length;
 
         document.getElementById("kpi-entry").textContent = entryCount;
         document.getElementById("kpi-prep").textContent = prepCount;
@@ -389,18 +413,19 @@
 
         const html = filtered.map((r) => {
           const st = classifyStatus(r);
+          const rowClass = st === "ENTRY" ? "entry-row" : (r.sweep_h ? "sweep-row" : "");
           const badgeClass = st === "ENTRY" ? "badge-entry" : st === "PREP" ? "badge-prep" : "badge-wait";
-          const badgeText = st === "ENTRY" ? "إشارة دخول" : st === "PREP" ? "تجهيز" : (r.status || "انتظار");
+          const badgeText = st === "ENTRY" ? "إشارة دخول" : (r.stage_ar || (st === "PREP" ? "تجهيز" : "انتظار"));
           const chg = Number(r.change_pct ?? r.change ?? 0);
           const chgClass = chg >= 0 ? "pos" : "neg";
           const rvol = r.rvol != null ? `${Number(r.rvol).toFixed(2)}x` : "-";
-          const sweep = (r.sweep || r.sweep_h) ? "✓" : "—";
-          const bos = (r.bos || r.bos_m) ? "✓" : "—";
-          const fvg = r.fvg_zone || r.fvg || "-";
+          const sweep = r.sweep_h ? "✓" : "—";
+          const bos = r.bos_m ? "✓" : "—";
+          const fvg = r.fvg_zone || "-";
           const tvUrl = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSymbol(r))}`;
 
           return `
-            <tr class="${st === "ENTRY" ? "entry-row" : ""}">
+            <tr class="${rowClass}">
               <td><strong>${escapeHtml(r.symbol || "")}</strong><br><span class="meta">${escapeHtml(r.name_ar || r.name || "")}</span></td>
               <td><span class="badge ${badgeClass}">${escapeHtml(badgeText)}</span></td>
               <td>${r.price != null ? Number(r.price).toFixed(2) : "-"}</td>
@@ -457,7 +482,7 @@
       function runLocalAudit(rows) {
         const list = Array.isArray(rows) ? rows : [];
         const entries = list.filter((r) => classifyStatus(r) === "ENTRY");
-        const missingSetup = entries.filter((r) => !(r.fvg || r.fvg_zone) && !(r.bos || r.bos_m) && !(r.sweep || r.sweep_h));
+        const missingSetup = entries.filter((r) => !(r.fvg || r.fvg_zone) && !r.bos_m && !r.sweep_h);
         const lowRvol = list.filter((r) => typeof r.rvol === "number" && r.rvol < 1.0);
         const pennyAnomaly = list.filter((r) => typeof r.price === "number" && r.price < 2 && Number(r.rr || 0) >= 3);
 
