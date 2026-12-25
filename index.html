@@ -149,7 +149,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 760px;
+      min-width: 780px;
       font-size: 0.9rem;
     }
     th, td {
@@ -166,6 +166,7 @@
       top: 0;
     }
     tr.entry-row { background: rgba(16, 185, 129, 0.08); }
+    tr.prep-row { background: rgba(59, 130, 246, 0.08); }
     tr.sweep-row { background: rgba(245, 158, 11, 0.06); }
     .badge {
       display: inline-block;
@@ -175,8 +176,20 @@
       font-weight: 700;
     }
     .badge-entry { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid #059669; }
-    .badge-prep { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid #d97706; }
+    .badge-prep { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid #2563eb; }
+    .badge-sweep { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid #d97706; }
     .badge-wait { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid #475569; }
+    .flag {
+      display: inline-block;
+      margin-right: 6px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid #dc2626;
+    }
     .pos { color: #34d399; }
     .neg { color: #f87171; }
     .tv-link {
@@ -230,8 +243,9 @@
       <select id="status-filter">
         <option value="ALL">كل الحالات</option>
         <option value="ENTRY">إشارة دخول (ENTRY)</option>
-        <option value="PREP">تجهيز / سحب H (PREP)</option>
-        <option value="WAIT">انتظار / أخرى</option>
+        <option value="PREP">تجهيز (PREP)</option>
+        <option value="SWEEP">سحب H (SWEEP)</option>
+        <option value="WAIT">مراقبة / انتظار (WAIT)</option>
       </select>
     </div>
 
@@ -242,11 +256,11 @@
       </div>
       <div class="kpi">
         <div class="label">تجهيز (PREP)</div>
-        <div class="val" id="kpi-prep" style="color:#fbbf24;">0</div>
+        <div class="val" id="kpi-prep" style="color:#60a5fa;">0</div>
       </div>
       <div class="kpi">
         <div class="label">سحب H</div>
-        <div class="val" id="kpi-sweep" style="color:#a78bfa;">0</div>
+        <div class="val" id="kpi-sweep" style="color:#fbbf24;">0</div>
       </div>
     </div>
 
@@ -364,7 +378,7 @@
               sweep_h: Boolean(r.sweep_4h ?? r.sweep_h ?? r.sweep),
               bos_m: Boolean(r.bos_5m ?? r.bos_m ?? r.bos),
               fvg_zone: fvgText,
-              status: r.stage_ar || r.stage || r.status || "انتظار"
+              status: r.stage_ar || r.stage || r.status || "مراقبة"
             };
           });
       }
@@ -372,7 +386,8 @@
       function classifyStatus(row) {
         const s = String(row.stage || row.status || row.signal || "").toUpperCase();
         if (s.includes("ENTRY") || s.includes("دخول")) return "ENTRY";
-        if (s.includes("PREP") || s.includes("SWEEP") || s.includes("تجهيز") || s.includes("سحب")) return "PREP";
+        if (s.includes("PREP") || s.includes("تجهيز")) return "PREP";
+        if (s.includes("SWEEP") || s.includes("سحب")) return "SWEEP";
         return "WAIT";
       }
 
@@ -400,7 +415,7 @@
 
         const entryCount = state.rows.filter((r) => classifyStatus(r) === "ENTRY").length;
         const prepCount = state.rows.filter((r) => classifyStatus(r) === "PREP").length;
-        const sweepCount = state.rows.filter((r) => Boolean(r.sweep_h)).length;
+        const sweepCount = state.rows.filter((r) => classifyStatus(r) === "SWEEP").length;
 
         document.getElementById("kpi-entry").textContent = entryCount;
         document.getElementById("kpi-prep").textContent = prepCount;
@@ -413,12 +428,16 @@
 
         const html = filtered.map((r) => {
           const st = classifyStatus(r);
-          const rowClass = st === "ENTRY" ? "entry-row" : (r.sweep_h ? "sweep-row" : "");
-          const badgeClass = st === "ENTRY" ? "badge-entry" : st === "PREP" ? "badge-prep" : "badge-wait";
-          const badgeText = st === "ENTRY" ? "إشارة دخول" : (r.stage_ar || (st === "PREP" ? "تجهيز" : "انتظار"));
+          const rowClass = st === "ENTRY" ? "entry-row" : st === "PREP" ? "prep-row" : st === "SWEEP" ? "sweep-row" : "";
+          const badgeClass = st === "ENTRY" ? "badge-entry" : st === "PREP" ? "badge-prep" : st === "SWEEP" ? "badge-sweep" : "badge-wait";
+          const badgeText = st === "ENTRY" ? "إشارة دخول" : st === "PREP" ? "تجهيز" : st === "SWEEP" ? "سحب H" : "مراقبة";
           const chg = Number(r.change_pct ?? r.change ?? 0);
           const chgClass = chg >= 0 ? "pos" : "neg";
           const rvol = r.rvol != null ? `${Number(r.rvol).toFixed(2)}x` : "-";
+          const flags = [
+            r.rvol_anomaly ? '<span class="flag">⚠️ RVOL</span>' : "",
+            r.low_price_flag && !r.low_price_override ? '<span class="flag">💲 LOW</span>' : ""
+          ].join("");
           const sweep = r.sweep_h ? "✓" : "—";
           const bos = r.bos_m ? "✓" : "—";
           const fvg = r.fvg_zone || "-";
@@ -426,7 +445,7 @@
 
           return `
             <tr class="${rowClass}">
-              <td><strong>${escapeHtml(r.symbol || "")}</strong><br><span class="meta">${escapeHtml(r.name_ar || r.name || "")}</span></td>
+              <td><strong>${escapeHtml(r.symbol || "")}</strong>${flags}<br><span class="meta">${escapeHtml(r.name_ar || r.name || "")}</span></td>
               <td><span class="badge ${badgeClass}">${escapeHtml(badgeText)}</span></td>
               <td>${r.price != null ? Number(r.price).toFixed(2) : "-"}</td>
               <td class="${chgClass}">${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%</td>
