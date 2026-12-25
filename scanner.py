@@ -28,9 +28,11 @@ MTF_LOOKBACK_HTF = 20
 
 MAX_RVOL_CAP = float(os.environ.get("MAX_RVOL_CAP", "10.0"))
 MIN_ENTRY_RVOL = float(os.environ.get("MIN_ENTRY_RVOL", "1.2"))
+MIN_PREP_RVOL = float(os.environ.get("MIN_PREP_RVOL", "0.8"))
 MIN_US_PRICE = float(os.environ.get("MIN_US_PRICE", "5.0"))
 MIN_SA_PRICE = float(os.environ.get("MIN_SA_PRICE", "10.0"))
 MAX_FVG_BARS_AGO = int(os.environ.get("MAX_FVG_BARS_AGO", "20"))
+MAX_PREP_FVG_BARS = int(os.environ.get("MAX_PREP_FVG_BARS", "5"))
 DEDUP_WINDOW_HOURS = float(os.environ.get("HISTORY_DEDUP_HOURS", "4.0"))
 
 HISTORY_FIELDS = [
@@ -314,24 +316,25 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
     bos_5m = bool(price > last_minor_high)
 
     fvg = detect_fvg_bull(m5.tail(45), max_age_bars=MAX_FVG_BARS_AGO)
+    fvg_fresh = bool(fvg is not None and int(fvg.get("bars_ago", 999)) <= MAX_PREP_FVG_BARS)
 
     mtf = evaluate_mtf_signal(h1, h4, m5, exit_mode=EXIT_MODE)
     if mtf is None:
         return None
 
     trend_ok = bool(mtf["trend_1h_ok"])
-    rvol_ok = bool(rvol >= MIN_ENTRY_RVOL)
-    has_fvg = fvg is not None
-    structure_complete = bool(sweep_confirmed and bos_5m and has_fvg)
+    rvol_entry_ok = bool(rvol >= MIN_ENTRY_RVOL)
+    rvol_prep_ok = bool(rvol >= MIN_PREP_RVOL)
+    triple_ok = bool(sweep_confirmed and bos_5m and fvg_fresh)
 
-    if mtf["is_entry_raw"] and structure_complete and rvol_ok and not low_price_flag:
+    if mtf["is_entry_raw"] and triple_ok and rvol_entry_ok and not low_price_flag:
         stage = "ENTRY"
         stage_ar = "إشارة دخول"
         score = 98
-    elif mtf["is_prep_raw"] and trend_ok and has_fvg and (sweep_confirmed or bos_5m):
+    elif mtf["is_prep_raw"] and triple_ok and rvol_prep_ok and not low_price_flag:
         stage = "PREP"
         stage_ar = "تجهيز"
-        score = 78 if (rvol_ok and structure_complete) else 66
+        score = 78
     elif sweep_confirmed and trend_ok:
         stage = "SWEEP"
         stage_ar = "سحب H"
@@ -361,6 +364,7 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
         "sweep_4h": sweep_confirmed,
         "bos_5m": bos_5m,
         "fvg": fvg,
+        "fvg_fresh": fvg_fresh,
         "stage": stage,
         "stage_ar": stage_ar,
         "score": int(score),
