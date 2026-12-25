@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25 14:34 UTC",
+  "updated_at": "2026-12-25 14:43 UTC",
   "strategy": "MTF 4h Zone (48h) + 1H EMA50 + 5M FVG (full_tp)",
   "SA": [
     {
@@ -55,6 +55,29 @@
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 8.2092
+    },
+    {
+      "symbol": "2222",
+      "name_ar": "أرامكو",
+      "market": "SA",
+      "price": 26.22,
+      "change_pct": -0.08,
+      "price_source": "yfinance",
+      "rvol": 6.08,
+      "sweep_4h": false,
+      "bos_5m": false,
+      "fvg": null,
+      "stage": "WAIT",
+      "stage_ar": "مراقبة",
+      "score": 20,
+      "exit_mode": "full_tp",
+      "row_color": "gray",
+      "stop": 26.1914,
+      "tp1": null,
+      "target": 26.2772,
+      "zone_low": null,
+      "zone_high": null,
+      "ema50_1h": 26.2822
     },
     {
       "symbol": "4200",
