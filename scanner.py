@@ -32,8 +32,12 @@ MIN_PREP_RVOL = float(os.environ.get("MIN_PREP_RVOL", "0.8"))
 EXCLUDE_RVOL_ANOMALY_FROM_ACTIVE = os.environ.get(
     "EXCLUDE_RVOL_ANOMALY_FROM_ACTIVE", "true"
 ).strip().lower() in ("1", "true", "yes")
+STRICT_TRIPLE_ONLY = os.environ.get(
+    "STRICT_TRIPLE_ONLY", "false"
+).strip().lower() in ("1", "true", "yes")
 MIN_US_PRICE = float(os.environ.get("MIN_US_PRICE", "5.0"))
 MIN_SA_PRICE = float(os.environ.get("MIN_SA_PRICE", "10.0"))
+LOW_PRICE_OVERRIDE_RVOL = float(os.environ.get("LOW_PRICE_OVERRIDE_RVOL", "0.0"))
 MAX_FVG_BARS_AGO = int(os.environ.get("MAX_FVG_BARS_AGO", "20"))
 MAX_PREP_FVG_BARS = int(os.environ.get("MAX_PREP_FVG_BARS", "5"))
 DEDUP_WINDOW_HOURS = float(os.environ.get("HISTORY_DEDUP_HOURS", "4.0"))
@@ -310,6 +314,13 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
     rvol, rvol_raw, rvol_anomaly = compute_rvol_safe(m5, MAX_RVOL_CAP)
     min_price = MIN_SA_PRICE if market == "SA" else MIN_US_PRICE
     low_price_flag = bool(price < min_price)
+    low_price_override = bool(
+        low_price_flag
+        and LOW_PRICE_OVERRIDE_RVOL > 0
+        and rvol >= LOW_PRICE_OVERRIDE_RVOL
+        and not rvol_anomaly
+    )
+    price_ok = bool((not low_price_flag) or low_price_override)
 
     p_lows, _ = find_pivots(h4.iloc[:-1], left=2, right=2)
     ref_low = p_lows[-1][1] if p_lows else float(h4["low"].iloc[-12:-1].min())
@@ -333,11 +344,11 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
     triple_ok = bool(sweep_confirmed and bos_5m and fvg_fresh)
     anomaly_blocks_active = bool(rvol_anomaly and EXCLUDE_RVOL_ANOMALY_FROM_ACTIVE)
 
-    if mtf["is_entry_raw"] and triple_ok and rvol_entry_ok and not low_price_flag and not anomaly_blocks_active:
+    if mtf["is_entry_raw"] and triple_ok and rvol_entry_ok and price_ok and not anomaly_blocks_active:
         stage = "ENTRY"
         stage_ar = "إشارة دخول"
         score = 98
-    elif mtf["is_prep_raw"] and triple_ok and rvol_prep_ok and not low_price_flag and not anomaly_blocks_active:
+    elif mtf["is_prep_raw"] and triple_ok and rvol_prep_ok and price_ok and not anomaly_blocks_active:
         stage = "PREP"
         stage_ar = "تجهيز"
         score = 78
@@ -346,13 +357,15 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
         stage_ar = "سحب H"
         score = 60
     else:
+        if STRICT_TRIPLE_ONLY:
+            return None
         stage = "WAIT"
         stage_ar = "مراقبة"
         score = 20
 
     if rvol_anomaly:
         score = max(10, score - 8)
-    if low_price_flag:
+    if low_price_flag and not low_price_override:
         score = max(10, score - 12)
 
     return {
@@ -366,6 +379,7 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
         "rvol_raw": rvol_raw,
         "rvol_anomaly": rvol_anomaly,
         "low_price_flag": low_price_flag,
+        "low_price_override": low_price_override,
         "trend_1h_ok": trend_ok,
         "sweep_4h": sweep_confirmed,
         "bos_5m": bos_5m,
@@ -510,7 +524,7 @@ def send_telegram_entries(rows, ts_utc: str):
         flags = []
         if r.get("rvol_anomaly"):
             flags.append("⚠️RVOL")
-        if r.get("low_price_flag"):
+        if r.get("low_price_flag") and not r.get("low_price_override"):
             flags.append("💲LOW")
         flag_txt = f" [{' '.join(flags)}]" if flags else ""
         lines.append(
@@ -557,10 +571,23 @@ def main():
     sa_rows.sort(key=lambda x: (x["score"], not x.get("rvol_anomaly", False), x["rvol"]), reverse=True)
     us_rows.sort(key=lambda x: (x["score"], not x.get("rvol_anomaly", False), x["rvol"]), reverse=True)
 
+    all_rows = sa_rows + us_rows
+    summary = {
+        "total": len(all_rows),
+        "sa_count": len(sa_rows),
+        "us_count": len(us_rows),
+        "entry_count": sum(1 for r in all_rows if r.get("stage") == "ENTRY"),
+        "prep_count": sum(1 for r in all_rows if r.get("stage") == "PREP"),
+        "sweep_count": sum(1 for r in all_rows if r.get("stage") == "SWEEP"),
+        "low_price_count": sum(1 for r in all_rows if r.get("low_price_flag")),
+        "rvol_anomaly_count": sum(1 for r in all_rows if r.get("rvol_anomaly")),
+    }
+
     ts_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     payload = {
         "updated_at": ts_utc,
         "strategy": f"MTF {HTF} Zone (48h) + 1H EMA50 + 5M FVG ({EXIT_MODE})",
+        "summary": summary,
         "SA": sa_rows,
         "US": us_rows,
     }
@@ -568,15 +595,13 @@ def main():
     with open("signals.json", "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
 
-    all_rows = sa_rows + us_rows
     sanitize_history_file("signals_history.csv")
     append_entry_history(all_rows, ts_utc, "signals_history.csv")
     send_telegram_entries(all_rows, ts_utc)
-    anomalies = sum(1 for r in all_rows if r.get("rvol_anomaly"))
-    entries = sum(1 for r in all_rows if r.get("stage") == "ENTRY")
     print(
         f"Saved signals.json ({HTF} | {EXIT_MODE}) -> SA: {len(sa_rows)}, "
-        f"US: {len(us_rows)}, ENTRY: {entries}, RVOL_ANOMALIES: {anomalies}"
+        f"US: {len(us_rows)}, ENTRY: {summary['entry_count']}, "
+        f"RVOL_ANOMALIES: {summary['rvol_anomaly_count']}"
     )
 
 
