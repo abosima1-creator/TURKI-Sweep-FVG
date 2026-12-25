@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T13:49:50.271595+00:00",
+  "generated_at": "2026-12-25T14:05:10.020603+00:00",
   "status": "error",
-  "analysis": "تعذر توليد التقرير: URL can't contain control characters. '/v1beta/models/gemini-2.5-flash:generateContent?key=- name: Generate AI Report\\n        env:\\n          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}\\n        run: python generate_ai_report.py' (found at least ' ')"
+  "analysis": "خطأ HTTP من Gemini (404): {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs"
 }
