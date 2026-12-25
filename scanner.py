@@ -29,6 +29,8 @@ MTF_LOOKBACK_HTF = 20
 MAX_RVOL_CAP = float(os.environ.get("MAX_RVOL_CAP", "10.0"))
 MIN_ENTRY_RVOL = float(os.environ.get("MIN_ENTRY_RVOL", "1.2"))
 MIN_US_PRICE = float(os.environ.get("MIN_US_PRICE", "5.0"))
+MIN_SA_PRICE = float(os.environ.get("MIN_SA_PRICE", "10.0"))
+MAX_FVG_BARS_AGO = int(os.environ.get("MAX_FVG_BARS_AGO", "20"))
 DEDUP_WINDOW_HOURS = float(os.environ.get("HISTORY_DEDUP_HOURS", "4.0"))
 
 HISTORY_FIELDS = [
@@ -137,7 +139,7 @@ def find_pivots(df: pd.DataFrame, left: int = 2, right: int = 2):
     return pivot_lows, pivot_highs
 
 
-def detect_fvg_bull(df: pd.DataFrame, max_age_bars: int = 32):
+def detect_fvg_bull(df: pd.DataFrame, max_age_bars: int = MAX_FVG_BARS_AGO):
     n = len(df)
     if n < 5:
         return None
@@ -151,10 +153,13 @@ def detect_fvg_bull(df: pd.DataFrame, max_age_bars: int = 32):
                 sub_closes = df["close"].iloc[i + 1 :] if i + 1 < n else pd.Series(dtype=float)
                 if len(sub_closes) > 0 and float(sub_closes.min()) < high_prev2 * 0.993:
                     continue
+                bars_ago = int(n - 1 - i)
+                if bars_ago > max_age_bars:
+                    continue
                 return {
                     "bottom": round(high_prev2, 4),
                     "top": round(low_curr, 4),
-                    "bars_ago": int(n - 1 - i),
+                    "bars_ago": bars_ago,
                 }
     return None
 
@@ -296,7 +301,8 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
             pass
 
     rvol, rvol_raw, rvol_anomaly = compute_rvol_safe(m5, MAX_RVOL_CAP)
-    low_price_flag = bool(market == "US" and price < MIN_US_PRICE)
+    min_price = MIN_SA_PRICE if market == "SA" else MIN_US_PRICE
+    low_price_flag = bool(price < min_price)
 
     p_lows, _ = find_pivots(h4.iloc[:-1], left=2, right=2)
     ref_low = p_lows[-1][1] if p_lows else float(h4["low"].iloc[-12:-1].min())
@@ -307,7 +313,7 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
     last_minor_high = p5_highs[-1][1] if p5_highs else float(m5["high"].iloc[-12:-2].max())
     bos_5m = bool(price > last_minor_high)
 
-    fvg = detect_fvg_bull(m5.tail(45), max_age_bars=32)
+    fvg = detect_fvg_bull(m5.tail(45), max_age_bars=MAX_FVG_BARS_AGO)
 
     mtf = evaluate_mtf_signal(h1, h4, m5, exit_mode=EXIT_MODE)
     if mtf is None:
@@ -316,15 +322,16 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
     trend_ok = bool(mtf["trend_1h_ok"])
     rvol_ok = bool(rvol >= MIN_ENTRY_RVOL)
     has_fvg = fvg is not None
+    structure_complete = bool(sweep_confirmed and bos_5m and has_fvg)
 
-    if mtf["is_entry_raw"] and has_fvg and rvol_ok and not low_price_flag:
+    if mtf["is_entry_raw"] and structure_complete and rvol_ok and not low_price_flag:
         stage = "ENTRY"
         stage_ar = "إشارة دخول"
         score = 98
-    elif mtf["is_prep_raw"] and trend_ok:
+    elif mtf["is_prep_raw"] and trend_ok and has_fvg and (sweep_confirmed or bos_5m):
         stage = "PREP"
         stage_ar = "تجهيز"
-        score = 78 if rvol_ok else 66
+        score = 78 if (rvol_ok and structure_complete) else 66
     elif sweep_confirmed and trend_ok:
         stage = "SWEEP"
         stage_ar = "سحب H"
