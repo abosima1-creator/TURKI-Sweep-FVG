@@ -31,6 +31,11 @@ MIN_ENTRY_RVOL = float(os.environ.get("MIN_ENTRY_RVOL", "1.2"))
 MIN_US_PRICE = float(os.environ.get("MIN_US_PRICE", "5.0"))
 DEDUP_WINDOW_HOURS = float(os.environ.get("HISTORY_DEDUP_HOURS", "4.0"))
 
+HISTORY_FIELDS = [
+    "ts_utc", "market", "symbol", "name_ar", "price",
+    "stop", "tp1", "target", "exit_mode", "rvol", "rvol_anomaly", "score"
+]
+
 SA_NAMES = {
     "1120": "الراجحي",
     "2222": "أرامكو",
@@ -394,7 +399,28 @@ def _is_row_clean(row: dict) -> bool:
     return True
 
 
+def sanitize_history_file(path: str = "signals_history.csv") -> int:
+    if not os.path.exists(path):
+        return 0
+    cleaned_rows = []
+    try:
+        with open(path, "r", newline="", encoding="utf-8", errors="ignore") as f:
+            for row in csv.DictReader(f):
+                if not _is_row_clean(row):
+                    continue
+                cleaned_rows.append({k: row.get(k, "") for k in HISTORY_FIELDS})
+    except Exception:
+        return 0
+
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=HISTORY_FIELDS)
+        w.writeheader()
+        w.writerows(cleaned_rows)
+    return len(cleaned_rows)
+
+
 def append_entry_history(rows, ts_utc: str, path: str = "signals_history.csv"):
+    kept_count = sanitize_history_file(path)
     entries = [r for r in rows if r.get("stage") == "ENTRY"]
     if not entries:
         return
@@ -402,39 +428,29 @@ def append_entry_history(rows, ts_utc: str, path: str = "signals_history.csv"):
     now_dt = _parse_ts_utc(ts_utc) or datetime.now(timezone.utc)
     dedup_delta = timedelta(hours=DEDUP_WINDOW_HOURS)
     last_seen = {}
-    cleaned_rows = []
-
-    fields = [
-        "ts_utc", "market", "symbol", "name_ar", "price",
-        "stop", "tp1", "target", "exit_mode", "rvol", "rvol_anomaly", "score"
-    ]
 
     if os.path.exists(path):
         try:
             with open(path, "r", newline="", encoding="utf-8", errors="ignore") as f:
                 for row in csv.DictReader(f):
-                    if not _is_row_clean(row):
-                        continue
-                    norm = {k: row.get(k, "") for k in fields}
-                    cleaned_rows.append(norm)
                     key = (
-                        str(norm.get("market", "")).strip(),
-                        str(norm.get("symbol", "")).strip(),
-                        str(norm.get("stage", "ENTRY")).strip() or "ENTRY",
+                        str(row.get("market", "")).strip(),
+                        str(row.get("symbol", "")).strip(),
+                        "ENTRY",
                     )
-                    dt = _parse_ts_utc(norm.get("ts_utc", ""))
+                    dt = _parse_ts_utc(row.get("ts_utc", ""))
                     if dt and (key not in last_seen or dt > last_seen[key]):
                         last_seen[key] = dt
         except Exception:
-            cleaned_rows = []
+            pass
 
-    written = 0
+    new_rows = []
     for r in entries:
-        key = (r["market"], r["symbol"], r["stage"])
+        key = (r["market"], r["symbol"], "ENTRY")
         prev_dt = last_seen.get(key)
         if prev_dt and (now_dt - prev_dt) < dedup_delta:
             continue
-        cleaned_rows.append({
+        new_rows.append({
             "ts_utc": ts_utc,
             "market": r["market"],
             "symbol": r["symbol"],
@@ -449,15 +465,17 @@ def append_entry_history(rows, ts_utc: str, path: str = "signals_history.csv"):
             "score": int(r.get("score", 0) or 0),
         })
         last_seen[key] = now_dt
-        written += 1
 
-    with open(path, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=fields)
-        w.writeheader()
-        w.writerows(cleaned_rows)
+    if not new_rows:
+        return
 
-    if written:
-        print(f"Saved {len(cleaned_rows)} clean rows ({written} new ENTRY) to {path}")
+    write_header = not os.path.exists(path) or kept_count == 0
+    with open(path, "a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=HISTORY_FIELDS)
+        if write_header:
+            w.writeheader()
+        w.writerows(new_rows)
+    print(f"Appended {len(new_rows)} deduplicated ENTRY rows to {path}")
 
 
 def send_telegram_entries(rows, ts_utc: str):
@@ -518,8 +536,8 @@ def main():
             except Exception:
                 continue
 
-    sa_rows.sort(key=lambda x: (x["score"], x["rvol"]), reverse=True)
-    us_rows.sort(key=lambda x: (x["score"], x["rvol"]), reverse=True)
+    sa_rows.sort(key=lambda x: (x["score"], not x.get("rvol_anomaly", False), x["rvol"]), reverse=True)
+    us_rows.sort(key=lambda x: (x["score"], not x.get("rvol_anomaly", False), x["rvol"]), reverse=True)
 
     ts_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     payload = {
@@ -533,9 +551,15 @@ def main():
         json.dump(payload, f, ensure_ascii=False, indent=2)
 
     all_rows = sa_rows + us_rows
+    sanitize_history_file("signals_history.csv")
     append_entry_history(all_rows, ts_utc, "signals_history.csv")
     send_telegram_entries(all_rows, ts_utc)
-    print(f"Saved signals.json ({HTF} | {EXIT_MODE}) -> SA: {len(sa_rows)}, US: {len(us_rows)}")
+    anomalies = sum(1 for r in all_rows if r.get("rvol_anomaly"))
+    entries = sum(1 for r in all_rows if r.get("stage") == "ENTRY")
+    print(
+        f"Saved signals.json ({HTF} | {EXIT_MODE}) -> SA: {len(sa_rows)}, "
+        f"US: {len(us_rows)}, ENTRY: {entries}, RVOL_ANOMALIES: {anomalies}"
+    )
 
 
 if __name__ == "__main__":
