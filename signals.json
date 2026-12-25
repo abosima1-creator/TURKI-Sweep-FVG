@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25 14:43 UTC",
+  "updated_at": "2026-12-25 14:49 UTC",
   "strategy": "MTF 4h Zone (48h) + 1H EMA50 + 5M FVG (full_tp)",
   "SA": [
     {
