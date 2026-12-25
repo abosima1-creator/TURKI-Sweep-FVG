@@ -1,9 +1,13 @@
-name: TURKI Sweep-FVG Scan
+name: Scan and Generate AI Report
 
 on:
   schedule:
-    - cron: "*/5 6-12,14-21 * * 1-5"
+    - cron: '*/15 * * * *'
   workflow_dispatch:
+
+concurrency:
+  group: turki-scan-workflow
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -11,23 +15,48 @@ permissions:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
         with:
-          python-version: "3.11"
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
       - name: Install dependencies
-        run: pip install -q yfinance pandas numpy
-      - name: Run Sweep-FVG scanner
-        env:
-          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          else
+            pip install yfinance pandas numpy
+          fi
+
+      - name: Run scanner
         run: python scanner.py
-      - name: Commit and push signals and history
+
+      - name: Generate AI Report
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python generate_ai_report.py
+
+      - name: Commit and push updated files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add signals.json signals_history.csv 2>/dev/null || git add signals.json
-          git diff --cached --quiet || (git commit -m "chore: fast live update" && git push)
+
+          git add signals.json signals_history.csv ai_report.json 2>/dev/null || true
+
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+
+          git commit -m "chore: live scan & AI report update"
+          git pull --rebase --autostash origin main
+          git push origin main
