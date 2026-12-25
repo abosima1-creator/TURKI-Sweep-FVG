@@ -1,0 +1,5 @@
+{
+  "generated_at": "2026-12-25T13:49:50.271595+00:00",
+  "status": "error",
+  "analysis": "تعذر توليد التقرير: URL can't contain control characters. '/v1beta/models/gemini-2.5-flash:generateContent?key=- name: Generate AI Report\\n        env:\\n          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}\\n        run: python generate_ai_report.py' (found at least ' ')"
+}
