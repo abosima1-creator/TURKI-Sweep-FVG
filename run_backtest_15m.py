@@ -10,7 +10,7 @@ MTF_RR = float(os.environ.get("MTF_RR", "2.0"))
 MTF_SL_ATR_MULT = float(os.environ.get("MTF_SL_ATR_MULT", "1.0"))
 MTF_ZONE_TTL_HOURS = int(os.environ.get("MTF_ZONE_TTL_HOURS", "48"))
 MAX_RVOL_CAP = float(os.environ.get("MAX_RVOL_CAP", "10.0"))
-MIN_ENTRY_RVOL = float(os.environ.get("MIN_ENTRY_RVOL", "1.2"))
+MIN_ENTRY_RVOL = float(os.environ.get("MIN_ENTRY_RVOL", "1.8"))
 MIN_US_PRICE = float(os.environ.get("MIN_US_PRICE", "5.0"))
 MIN_SA_PRICE = float(os.environ.get("MIN_SA_PRICE", "10.0"))
 LOW_PRICE_OVERRIDE_RVOL = float(os.environ.get("LOW_PRICE_OVERRIDE_RVOL", "5.0"))
@@ -89,10 +89,12 @@ def compute_rvol_series(df: pd.DataFrame, cap: float = MAX_RVOL_CAP) -> pd.Serie
 
 
 def load_symbols_from_watchlist(path: str = "watchlist.txt"):
-    if not os.path.exists(path):
+    search_paths = [path, os.path.join("src", path)] if not os.path.isabs(path) else [path]
+    target = next((p for p in search_paths if os.path.exists(p)), None)
+    if not target:
         return DEFAULT_WATCHLIST
     items = []
-    with open(path, "r", encoding="utf-8") as f:
+    with open(target, "r", encoding="utf-8") as f:
         for line in f:
             s = line.strip().upper()
             if not s or s.startswith("#"):
@@ -210,7 +212,12 @@ def simulate_trade(
     )
 
 
-def backtest_symbol(ticker: str, market: str, exit_mode: str = "partial_1r") -> list[TradeResult]:
+def backtest_symbol(
+    ticker: str,
+    market: str,
+    exit_mode: str = "partial_1r",
+    failed_tickers: set[str] | None = None,
+) -> list[TradeResult]:
     try:
         df_15m = yf.download(
             ticker, period="30d", interval="15m",
@@ -221,9 +228,13 @@ def backtest_symbol(ticker: str, market: str, exit_mode: str = "partial_1r") -> 
             progress=False, auto_adjust=False, threads=False
         )
     except Exception:
+        if failed_tickers is not None:
+            failed_tickers.add(ticker)
         return []
 
     if df_15m is None or df_15m.empty or df_1h is None or df_1h.empty:
+        if failed_tickers is not None:
+            failed_tickers.add(ticker)
         return []
 
     m15 = _normalize_ohlc(df_15m)
@@ -303,8 +314,24 @@ def summarize(trades: list[TradeResult], exit_mode: str) -> dict:
     }
 
 
+def top_symbols_summary(trades: list[TradeResult], limit: int = 5) -> dict:
+    by_sym: dict[str, list[float]] = {}
+    for t in trades:
+        by_sym.setdefault(t.symbol, []).append(t.r_multiple)
+    ranked = sorted(
+        ((sym, round(float(sum(vals)), 3), len(vals)) for sym, vals in by_sym.items()),
+        key=lambda x: x[1],
+        reverse=True,
+    )
+    return {
+        "best": [{"symbol": s, "total_r": r, "trades": n} for s, r, n in ranked[:limit]],
+        "worst": [{"symbol": s, "total_r": r, "trades": n} for s, r, n in ranked[-limit:]],
+    }
+
+
 def main():
     symbols = load_symbols_from_watchlist("watchlist.txt")
+    failed_tickers: set[str] = set()
     report = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "rules": {
@@ -318,24 +345,28 @@ def main():
             "min_us_price": MIN_US_PRICE,
             "low_price_override_rvol": LOW_PRICE_OVERRIDE_RVOL,
         },
+        "failed_tickers": [],
         "modes": {},
     }
 
     for mode in ("full_tp", "partial_1r"):
         all_trades: list[TradeResult] = []
         for sym, mkt in symbols:
-            all_trades.extend(backtest_symbol(sym, mkt, exit_mode=mode))
+            all_trades.extend(backtest_symbol(sym, mkt, exit_mode=mode, failed_tickers=failed_tickers))
         summary = summarize(all_trades, mode)
         summary["by_market"] = {
             "SA": summarize([t for t in all_trades if t.market == "SA"], mode),
             "US": summarize([t for t in all_trades if t.market == "US"], mode),
         }
+        summary["symbols_leaders"] = top_symbols_summary(all_trades)
         report["modes"][mode] = summary
 
-    with open("backtest_15m_report.json", "w", encoding="utf-8") as f:
+    report["failed_tickers"] = sorted(failed_tickers)
+    out_path = "src/backtest_15m_report.json" if os.path.isdir("src") else "backtest_15m_report.json"
+    with open(out_path, "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
 
-    print(json.dumps(report["modes"], ensure_ascii=False, indent=2))
+    print(json.dumps({"failed_tickers": report["failed_tickers"], "modes": report["modes"]}, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
