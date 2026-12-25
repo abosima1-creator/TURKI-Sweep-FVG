@@ -27,6 +27,8 @@ MTF_ZONE_TTL_HOURS = 48
 MTF_LOOKBACK_HTF = 20
 
 MAX_RVOL_CAP = float(os.environ.get("MAX_RVOL_CAP", "10.0"))
+MIN_ENTRY_RVOL = float(os.environ.get("MIN_ENTRY_RVOL", "1.2"))
+MIN_US_PRICE = float(os.environ.get("MIN_US_PRICE", "5.0"))
 DEDUP_WINDOW_HOURS = float(os.environ.get("HISTORY_DEDUP_HOURS", "4.0"))
 
 SA_NAMES = {
@@ -211,12 +213,12 @@ def evaluate_mtf_signal(
     tp1 = round(entry + risk * 1.0, 4) if (exit_mode == "partial_1r" and risk > 0) else None
     tp2 = round(entry + risk * rr, 4) if risk > 0 else None
 
-    is_entry = bool(trend_1h_ok and matched_zone is not None and fvg_5m_ok and risk > 0)
-    is_prep = bool(trend_1h_ok and len(zones) > 0)
+    is_entry_raw = bool(trend_1h_ok and matched_zone is not None and fvg_5m_ok and risk > 0)
+    is_prep_raw = bool(trend_1h_ok and len(zones) > 0)
 
     return {
-        "is_entry": is_entry,
-        "is_prep": is_prep,
+        "is_entry_raw": is_entry_raw,
+        "is_prep_raw": is_prep_raw,
         "active_zones_count": len(zones),
         "trend_1h_ok": trend_1h_ok,
         "exit_mode": exit_mode,
@@ -289,6 +291,7 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
             pass
 
     rvol, rvol_raw, rvol_anomaly = compute_rvol_safe(m5, MAX_RVOL_CAP)
+    low_price_flag = bool(market == "US" and price < MIN_US_PRICE)
 
     p_lows, _ = find_pivots(h4.iloc[:-1], left=2, right=2)
     ref_low = p_lows[-1][1] if p_lows else float(h4["low"].iloc[-12:-1].min())
@@ -305,18 +308,21 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
     if mtf is None:
         return None
 
-    if mtf["is_entry"]:
+    trend_ok = bool(mtf["trend_1h_ok"])
+    rvol_ok = bool(rvol >= MIN_ENTRY_RVOL)
+
+    if mtf["is_entry_raw"] and rvol_ok and not low_price_flag:
         stage = "ENTRY"
         stage_ar = "إشارة دخول"
         score = 98
-    elif mtf["is_prep"]:
+    elif mtf["is_prep_raw"] and trend_ok:
         stage = "PREP"
         stage_ar = "تجهيز"
-        score = 78
+        score = 78 if rvol_ok else 66
     elif sweep_confirmed:
         stage = "SWEEP"
         stage_ar = "سحب H"
-        score = 60
+        score = 60 if trend_ok else 45
     else:
         stage = "WAIT"
         stage_ar = "مراقبة"
@@ -324,6 +330,8 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
 
     if rvol_anomaly:
         score = max(10, score - 8)
+    if low_price_flag:
+        score = max(10, score - 12)
 
     return {
         "symbol": clean_sym,
@@ -335,6 +343,8 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
         "rvol": rvol,
         "rvol_raw": rvol_raw,
         "rvol_anomaly": rvol_anomaly,
+        "low_price_flag": low_price_flag,
+        "trend_1h_ok": trend_ok,
         "sweep_4h": sweep_confirmed,
         "bos_5m": bos_5m,
         "fvg": fvg,
@@ -439,9 +449,14 @@ def send_telegram_entries(rows, ts_utc: str):
     lines = [f"🚨 <b>TURKI MTF ENTRY</b> ({EXIT_MODE} | {ts_utc})"]
     for r in entries:
         tp_txt = f"TP1 {r['tp1']} / TP2 {r['target']}" if r.get("tp1") else f"TP {r['target']}"
-        flag = " ⚠️RVOL" if r.get("rvol_anomaly") else ""
+        flags = []
+        if r.get("rvol_anomaly"):
+            flags.append("⚠️RVOL")
+        if r.get("low_price_flag"):
+            flags.append("💲LOW")
+        flag_txt = f" [{' '.join(flags)}]" if flags else ""
         lines.append(
-            f"• <b>{r['symbol']}</b> [{r['market']}] — دخول {r['price']} | وقف {r['stop']} | {tp_txt}{flag}"
+            f"• <b>{r['symbol']}</b> [{r['market']}] — دخول {r['price']} | وقف {r['stop']} | {tp_txt}{flag_txt}"
         )
     msg = "\n".join(lines)
     url = f"https://api.telegram.org/bot{token}/sendMessage"
