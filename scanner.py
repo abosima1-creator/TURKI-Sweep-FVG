@@ -341,7 +341,7 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
         stage = "PREP"
         stage_ar = "تجهيز"
         score = 78
-    elif sweep_confirmed and trend_ok:
+    elif sweep_confirmed and trend_ok and rvol_prep_ok and not anomaly_blocks_active:
         stage = "SWEEP"
         stage_ar = "سحب H"
         score = 60
