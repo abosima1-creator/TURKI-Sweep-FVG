@@ -28,17 +28,30 @@ def load_history_tail(limit=40):
 
 
 def build_summary_payload(signals, history_rows):
-  items = (
-      signals.get("signals") or signals.get("rows") or []
-      if isinstance(signals, dict)
-      else signals
-  )
+  if isinstance(signals, dict):
+    sa_rows = signals.get("SA") if isinstance(signals.get("SA"), list) else []
+    us_rows = signals.get("US") if isinstance(signals.get("US"), list) else []
+    fallback = signals.get("signals") or signals.get("rows") or []
+    items = (
+        (sa_rows + us_rows)
+        if (sa_rows or us_rows)
+        else (fallback if isinstance(fallback, list) else [])
+    )
+    updated_at = signals.get("updated_at")
+    sa_count = len(sa_rows)
+    us_count = len(us_rows)
+  else:
+    items = signals if isinstance(signals, list) else []
+    updated_at = None
+    sa_count = 0
+    us_count = 0
+
   return {
-      "updated_at": (
-          signals.get("updated_at") if isinstance(signals, dict) else None
-      ),
-      "total_rows": len(items) if isinstance(items, list) else 0,
-      "top_rows": items[:35] if isinstance(items, list) else [],
+      "updated_at": updated_at,
+      "total_rows": len(items),
+      "sa_count": sa_count,
+      "us_count": us_count,
+      "top_rows": items[:35],
       "recent_history": history_rows,
   }
 
