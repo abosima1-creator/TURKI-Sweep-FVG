@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TURKI Sweep-FVG Radar</title>
-  <style>
+  <script type="text/javascript" src="https://me.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=xxnUt-sYDvc7loIV0Xj__GnVo2jOn7vwuSRSycjKjdNHBIzj6QjtgDA4VqBfNv6VFD1ASY_xoaBS6XGJQI-qAZxb4NWlTfn-NvZ4vzWAmxGKwtuvGHNyARkA7LaT4SL1thnborFvPMP4t9xw-NKi0rnRxYwKAyacx2MTWc27_YDVwCjAAR3koZsldGj5sqHmN2rrji21ak0FZRtq7IN0-To5DnXNb7gMHA_FjqR6_-KxDuLABdjsQb15Z64u9zWH1OlKQYUf80SbVHoSCPqj18lnuF0uxJK1JEJSw3QpeopRrQIgjarxaDfIkA0pQd-c" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://me.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pCbVl6Qm1NalJsTURCak5HRTNaRFJsTURBd05qWXpObVV5WW1Vd05UVXlOVEEwWVRRME1tSmpNMkl3TVRVeVpUVVNDeElIRVB5VXVMLXlEQmdCJmZpbGVuYW1lPWluZGV4LXYyLmh0bWwmb3BpPTEwMzEzNTA1MA"/><style>
     :root {
       --bg: #0b1220;
       --card: #152033;
@@ -15,6 +15,7 @@
       --entry: #22c55e;
       --prep: #f59e0b;
       --sweep: #a78bfa;
+      --ai: #8b5cf6;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
@@ -28,10 +29,38 @@
       padding: 8px 12px; border-radius: 8px; font-size: 0.88rem; cursor: pointer;
     }
     button.active { background: var(--accent); color: #0b1220; border-color: var(--accent); font-weight: 700; }
+    button.ai-btn { background: linear-gradient(135deg, #6366f1, #8b5cf6); border-color: #7c3aed; color: #fff; font-weight: 700; }
+    button.ai-btn:hover { filter: brightness(1.08); }
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
     .stat-label { font-size: 0.78rem; color: var(--muted); }
     .stat-value { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
+    .ai-panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid rgba(139, 92, 246, 0.55);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .ai-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .ai-title { font-weight: 700; color: #c4b5fd; font-size: 0.96rem; }
+    .ai-output {
+      white-space: pre-wrap;
+      line-height: 1.65;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+    }
+    .ai-actions { display: flex; gap: 6px; align-items: center; }
+    .ai-close { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 4px 10px; font-size: 0.8rem; }
     .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
     table { width: 100%; border-collapse: collapse; text-align: right; font-size: 0.86rem; }
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
@@ -62,6 +91,7 @@
       <div class="controls">
         <button id="btnSA" onclick="setMarket('SA')">السوق السعودي (تداول)</button>
         <button id="btnUS" onclick="setMarket('US')">السوق الأمريكي (US)</button>
+        <button id="btnAI" class="ai-btn" onclick="analyzePageWithAI()">تحليل AI</button>
         <button id="btnSound" class="active" onclick="toggleSound()">الصوت: مفعّل</button>
         <button onclick="playBeep()">اختبار صوت</button>
         <button id="btnAuto" class="active" onclick="toggleAuto()">تحديث تلقائي: 30ث</button>
@@ -81,6 +111,17 @@
     </div>
 
     <div class="stats" id="statsBar"></div>
+
+    <section class="ai-panel" id="aiPanel">
+      <div class="ai-header">
+        <div class="ai-title">تقرير الذكاء الاصطناعي — مراجعة الصفحة والاستراتيجية</div>
+        <div class="ai-actions">
+          <button class="ai-close" onclick="analyzePageWithAI()">إعادة التحليل</button>
+          <button class="ai-close" onclick="closeAiPanel()">إغلاق</button>
+        </div>
+      </div>
+      <div class="ai-output" id="aiOutput"></div>
+    </section>
 
     <div class="table-wrap">
       <table>
@@ -145,6 +186,65 @@
       try { localStorage.setItem('turki_radar_market', m); } catch (e) {}
       syncMarketButtons();
       render();
+    }
+
+    function closeAiPanel() {
+      document.getElementById('aiPanel').style.display = 'none';
+    }
+
+    async function analyzePageWithAI() {
+      if (!state.data) return;
+      const box = document.getElementById('aiPanel');
+      const out = document.getElementById('aiOutput');
+      const btn = document.getElementById('btnAI');
+      box.style.display = 'block';
+      out.textContent = 'جاري دراسة الصفحة واقتراح التطويرات...';
+      btn.disabled = true;
+
+      const rowsAll = state.data[state.market] || [];
+      const counts = {
+        ENTRY: rowsAll.filter(r => r.stage === 'ENTRY').length,
+        PREP: rowsAll.filter(r => r.stage === 'PREP').length,
+        SWEEP: rowsAll.filter(r => r.stage === 'SWEEP').length,
+        WAIT: rowsAll.filter(r => r.stage === 'WAIT').length,
+      };
+
+      const compactRows = rowsAll.slice(0, 30).map(r => ({
+        symbol: r.symbol,
+        name_ar: r.name_ar,
+        stage: r.stage,
+        price: r.price,
+        change_pct: r.change_pct,
+        rvol: r.rvol,
+        sweep_4h: r.sweep_4h,
+        bos_5m: r.bos_5m,
+        fvg: r.fvg,
+        stop: r.stop,
+        target: r.target,
+        zone_low: r.zone_low,
+        zone_high: r.zone_high,
+        ema50_1h: r.ema50_1h
+      }));
+
+      try {
+        const res = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            market: state.market,
+            updated_at: state.data.updated_at,
+            strategy: state.data.strategy,
+            counts,
+            rows: compactRows
+          })
+        });
+        const json = await res.json();
+        out.textContent = json.analysis || json.error || 'لا يوجد رد من الخادم.';
+      } catch (e) {
+        out.textContent = 'تعذر الاتصال بـ /api/analyze — تأكد من نشر Cloudflare Pages Function وإضافة GEMINI_API_KEY.';
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function toggleSound() {
@@ -239,7 +339,7 @@
       if (stage === 'PREP') return 'تجهيز';
       const base = (stageAr || stage || '')
         .replace(/\s*\([^)]*\)/g, '')
-        .replace(/\b4h\b/gi, 'H')
+        .replace(/4h/gi, 'H')
         .replace(/سحب\s*سيولة\s*H?/g, 'سحب H')
         .trim();
       return base || stage;
