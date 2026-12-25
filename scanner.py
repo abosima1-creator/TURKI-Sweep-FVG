@@ -227,8 +227,9 @@ def evaluate_mtf_signal(
     risk = (entry - sl) if (sl is not None and entry > sl) else 0.0
     tp1 = round(entry + risk * 1.0, 4) if (exit_mode == "partial_1r" and risk > 0) else None
     tp2 = round(entry + risk * rr, 4) if risk > 0 else None
+    rr_ratio = round((tp2 - entry) / risk, 2) if (tp2 is not None and risk > 0) else 0.0
 
-    is_entry_raw = bool(trend_1h_ok and matched_zone is not None and fvg_5m_ok and risk > 0)
+    is_entry_raw = bool(trend_1h_ok and matched_zone is not None and fvg_5m_ok and risk > 0 and rr_ratio >= rr)
     is_prep_raw = bool(trend_1h_ok and len(zones) > 0)
 
     return {
@@ -242,6 +243,7 @@ def evaluate_mtf_signal(
         "stop": sl,
         "tp1": tp1,
         "target": tp2,
+        "rr_ratio": rr_ratio,
         "zone_low": round(matched_zone["low"], 4) if matched_zone else None,
         "zone_high": round(matched_zone["high"], 4) if matched_zone else None,
         "ema50_1h": round(last_1h_ema50, 4),
@@ -377,6 +379,7 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
         "stop": mtf["stop"],
         "tp1": mtf["tp1"],
         "target": mtf["target"],
+        "rr_ratio": mtf["rr_ratio"],
         "zone_low": mtf["zone_low"],
         "zone_high": mtf["zone_high"],
         "ema50_1h": mtf["ema50_1h"],
