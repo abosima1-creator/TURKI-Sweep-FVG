@@ -310,8 +310,9 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
 
     trend_ok = bool(mtf["trend_1h_ok"])
     rvol_ok = bool(rvol >= MIN_ENTRY_RVOL)
+    has_fvg = fvg is not None
 
-    if mtf["is_entry_raw"] and rvol_ok and not low_price_flag:
+    if mtf["is_entry_raw"] and has_fvg and rvol_ok and not low_price_flag:
         stage = "ENTRY"
         stage_ar = "إشارة دخول"
         score = 98
@@ -319,10 +320,10 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
         stage = "PREP"
         stage_ar = "تجهيز"
         score = 78 if rvol_ok else 66
-    elif sweep_confirmed:
+    elif sweep_confirmed and trend_ok:
         stage = "SWEEP"
         stage_ar = "سحب H"
-        score = 60 if trend_ok else 45
+        score = 60
     else:
         stage = "WAIT"
         stage_ar = "مراقبة"
@@ -378,6 +379,21 @@ def _parse_ts_utc(raw: str):
         return None
 
 
+def _is_row_clean(row: dict) -> bool:
+    try:
+        rvol_val = float(row.get("rvol") or 0.0)
+        price_val = float(row.get("price") or 0.0)
+    except (TypeError, ValueError):
+        return False
+    if not (np.isfinite(rvol_val) and np.isfinite(price_val)):
+        return False
+    if rvol_val > MAX_RVOL_CAP * 2.0:
+        return False
+    if price_val > 0 and abs(rvol_val - price_val) < 1e-6 and rvol_val > 20:
+        return False
+    return True
+
+
 def append_entry_history(rows, ts_utc: str, path: str = "signals_history.csv"):
     entries = [r for r in rows if r.get("stage") == "ENTRY"]
     if not entries:
@@ -386,56 +402,62 @@ def append_entry_history(rows, ts_utc: str, path: str = "signals_history.csv"):
     now_dt = _parse_ts_utc(ts_utc) or datetime.now(timezone.utc)
     dedup_delta = timedelta(hours=DEDUP_WINDOW_HOURS)
     last_seen = {}
-
-    file_exists = os.path.exists(path)
-    if file_exists:
-        try:
-            with open(path, "r", newline="", encoding="utf-8", errors="ignore") as f:
-                for row in csv.DictReader(f):
-                    key = (
-                        str(row.get("market", "")).strip(),
-                        str(row.get("symbol", "")).strip(),
-                        str(row.get("stage", "ENTRY")).strip(),
-                    )
-                    dt = _parse_ts_utc(row.get("ts_utc", ""))
-                    if dt and (key not in last_seen or dt > last_seen[key]):
-                        last_seen[key] = dt
-        except Exception:
-            pass
+    cleaned_rows = []
 
     fields = [
         "ts_utc", "market", "symbol", "name_ar", "price",
         "stop", "tp1", "target", "exit_mode", "rvol", "rvol_anomaly", "score"
     ]
+
+    if os.path.exists(path):
+        try:
+            with open(path, "r", newline="", encoding="utf-8", errors="ignore") as f:
+                for row in csv.DictReader(f):
+                    if not _is_row_clean(row):
+                        continue
+                    norm = {k: row.get(k, "") for k in fields}
+                    cleaned_rows.append(norm)
+                    key = (
+                        str(norm.get("market", "")).strip(),
+                        str(norm.get("symbol", "")).strip(),
+                        str(norm.get("stage", "ENTRY")).strip() or "ENTRY",
+                    )
+                    dt = _parse_ts_utc(norm.get("ts_utc", ""))
+                    if dt and (key not in last_seen or dt > last_seen[key]):
+                        last_seen[key] = dt
+        except Exception:
+            cleaned_rows = []
+
     written = 0
-    with open(path, "a", newline="", encoding="utf-8") as f:
+    for r in entries:
+        key = (r["market"], r["symbol"], r["stage"])
+        prev_dt = last_seen.get(key)
+        if prev_dt and (now_dt - prev_dt) < dedup_delta:
+            continue
+        cleaned_rows.append({
+            "ts_utc": ts_utc,
+            "market": r["market"],
+            "symbol": r["symbol"],
+            "name_ar": r["name_ar"],
+            "price": r["price"],
+            "stop": r.get("stop"),
+            "tp1": r.get("tp1"),
+            "target": r.get("target"),
+            "exit_mode": r.get("exit_mode", EXIT_MODE),
+            "rvol": r["rvol"],
+            "rvol_anomaly": bool(r.get("rvol_anomaly", False)),
+            "score": int(r.get("score", 0) or 0),
+        })
+        last_seen[key] = now_dt
+        written += 1
+
+    with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields)
-        if not file_exists:
-            w.writeheader()
-        for r in entries:
-            key = (r["market"], r["symbol"], r["stage"])
-            prev_dt = last_seen.get(key)
-            if prev_dt and (now_dt - prev_dt) < dedup_delta:
-                continue
-            w.writerow({
-                "ts_utc": ts_utc,
-                "market": r["market"],
-                "symbol": r["symbol"],
-                "name_ar": r["name_ar"],
-                "price": r["price"],
-                "stop": r.get("stop"),
-                "tp1": r.get("tp1"),
-                "target": r.get("target"),
-                "exit_mode": r.get("exit_mode", EXIT_MODE),
-                "rvol": r["rvol"],
-                "rvol_anomaly": bool(r.get("rvol_anomaly", False)),
-                "score": int(r.get("score", 0) or 0),
-            })
-            last_seen[key] = now_dt
-            written += 1
+        w.writeheader()
+        w.writerows(cleaned_rows)
 
     if written:
-        print(f"Appended {written} deduplicated ENTRY rows to {path}")
+        print(f"Saved {len(cleaned_rows)} clean rows ({written} new ENTRY) to {path}")
 
 
 def send_telegram_entries(rows, ts_utc: str):
