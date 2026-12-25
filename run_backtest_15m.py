@@ -1,102 +1,342 @@
-import csv
 import json
 import os
-from collections import Counter
+from dataclasses import dataclass
+from datetime import datetime, timezone
+import numpy as np
+import pandas as pd
+import yfinance as yf
 
-EXPECTED_COLORS = {
-    "ENTRY": "green",
-    "PREP": "blue",
-    "SWEEP": "yellow",
-    "WAIT": "gray",
-}
+MTF_RR = float(os.environ.get("MTF_RR", "2.0"))
+MTF_SL_ATR_MULT = float(os.environ.get("MTF_SL_ATR_MULT", "1.0"))
+MTF_ZONE_TTL_HOURS = int(os.environ.get("MTF_ZONE_TTL_HOURS", "48"))
+MAX_RVOL_CAP = float(os.environ.get("MAX_RVOL_CAP", "10.0"))
+MIN_ENTRY_RVOL = float(os.environ.get("MIN_ENTRY_RVOL", "1.2"))
+MIN_US_PRICE = float(os.environ.get("MIN_US_PRICE", "5.0"))
+MIN_SA_PRICE = float(os.environ.get("MIN_SA_PRICE", "10.0"))
+LOW_PRICE_OVERRIDE_RVOL = float(os.environ.get("LOW_PRICE_OVERRIDE_RVOL", "5.0"))
+MAX_FVG_BARS_AGO = int(os.environ.get("MAX_PREP_FVG_BARS", "5"))
+MAX_HOLD_BARS_15M = int(os.environ.get("BT_MAX_HOLD_BARS", "48"))
 
+BASE_SLIPPAGE_BPS = float(os.environ.get("BT_SLIPPAGE_BPS", "5.0"))
+LOW_PRICE_SLIPPAGE_BPS = float(os.environ.get("BT_LOW_PRICE_SLIPPAGE_BPS", "25.0"))
 
-def check_market_rows(market: str, rows: list[dict]) -> list[str]:
-    issues = []
-    seen_symbols = set()
-    for idx, r in enumerate(rows):
-        sym = str(r.get("symbol", "")).strip()
-        if not sym:
-            issues.append(f"[{market}#{idx}] missing symbol")
-            continue
-        if sym in seen_symbols:
-            issues.append(f"[{market}] duplicate symbol: {sym}")
-        seen_symbols.add(sym)
-
-        stage = r.get("stage")
-        color = r.get("row_color")
-        if stage in EXPECTED_COLORS and color != EXPECTED_COLORS[stage]:
-            issues.append(f"[{market}:{sym}] row_color={color} != expected {EXPECTED_COLORS[stage]} for {stage}")
-
-        price = r.get("price")
-        stop = r.get("stop")
-        target = r.get("target")
-        if not isinstance(price, (int, float)) or price <= 0:
-            issues.append(f"[{market}:{sym}] invalid price: {price}")
-            continue
-
-        if isinstance(stop, (int, float)) and isinstance(target, (int, float)):
-            if not (stop < price < target):
-                issues.append(f"[{market}:{sym}] invalid levels: stop={stop}, price={price}, target={target}")
-            else:
-                risk = price - stop
-                rr = (target - price) / risk if risk > 0 else 0.0
-                if abs(rr - 2.0) > 0.15:
-                    issues.append(f"[{market}:{sym}] RR drift: {rr:.2f} (expected ~2.0)")
-
-        if stage == "ENTRY":
-            if r.get("zone_low") is None or r.get("zone_high") is None:
-                issues.append(f"[{market}:{sym}] ENTRY missing zone_low/zone_high")
-
-    return issues
+DEFAULT_WATCHLIST = [
+    ("1120.SR", "SA"),
+    ("2222.SR", "SA"),
+    ("2381.SR", "SA"),
+    ("3008.SR", "SA"),
+    ("AAPL", "US"),
+    ("NVDA", "US"),
+    ("AMZN", "US"),
+    ("PANW", "US"),
+]
 
 
-def verify_signals_json(path: str = "signals.json") -> None:
+@dataclass
+class TradeResult:
+    symbol: str
+    market: str
+    exit_mode: str
+    entry_time: str
+    entry: float
+    stop: float
+    tp1: float
+    target: float
+    exit_price: float
+    exit_reason: str
+    r_multiple: float
+    low_price_flag: bool
+
+
+def _normalize_ohlc(df: pd.DataFrame) -> pd.DataFrame:
+    out = df.copy()
+    if isinstance(out.columns, pd.MultiIndex):
+        out.columns = out.columns.get_level_values(0)
+    rename_map = {}
+    for col in out.columns:
+        lc = str(col).lower()
+        if lc in ("open", "high", "low", "close", "volume"):
+            rename_map[col] = lc
+    out = out.rename(columns=rename_map)
+    return out.dropna(subset=["open", "high", "low", "close"]).sort_index()
+
+
+def build_4h_from_1h(df_1h: pd.DataFrame) -> pd.DataFrame:
+    return (
+        df_1h.resample("4h")
+        .agg({"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"})
+        .dropna(subset=["open", "high", "low", "close"])
+    )
+
+
+def compute_atr(df: pd.DataFrame, period: int = 14) -> pd.Series:
+    tr = pd.concat(
+        [
+            df["high"] - df["low"],
+            (df["high"] - df["close"].shift(1)).abs(),
+            (df["low"] - df["close"].shift(1)).abs(),
+        ],
+        axis=1,
+    ).max(axis=1)
+    return tr.rolling(period).mean()
+
+
+def compute_rvol_series(df: pd.DataFrame, cap: float = MAX_RVOL_CAP) -> pd.Series:
+    vol = df["volume"].replace(0, np.nan)
+    avg = vol.rolling(20).mean().shift(1)
+    raw = (df["volume"] / avg).replace([np.inf, -np.inf], np.nan).fillna(0.0)
+    return raw.clip(lower=0.0, upper=cap)
+
+
+def load_symbols_from_watchlist(path: str = "watchlist.txt"):
     if not os.path.exists(path):
-        print(f"ERROR: {path} not found.")
-        return
-
+        return DEFAULT_WATCHLIST
+    items = []
     with open(path, "r", encoding="utf-8") as f:
-        data = json.load(f)
+        for line in f:
+            s = line.strip().upper()
+            if not s or s.startswith("#"):
+                continue
+            mkt = "SA" if s.endswith(".SR") else "US"
+            items.append((s, mkt))
+    return items or DEFAULT_WATCHLIST
 
-    print(f"Updated:  {data.get('updated_at')}")
-    print(f"Strategy: {data.get('strategy')}")
 
-    all_issues = []
-    for market in ("SA", "US"):
-        rows = data.get(market, [])
-        counts = Counter(r.get("stage", "UNKNOWN") for r in rows)
-        rvols = [float(r["rvol"]) for r in rows if isinstance(r.get("rvol"), (int, float))]
-        avg_rvol = (sum(rvols) / len(rvols)) if rvols else 0.0
-        zero_rvol = sum(1 for v in rvols if v == 0.0)
-        print(
-            f"{market}: total={len(rows)} | stages={dict(counts)} | "
-            f"avg_rvol={avg_rvol:.2f}x | zero_rvol={zero_rvol}"
-        )
-        all_issues.extend(check_market_rows(market, rows))
-
-    if all_issues:
-        print(f"\nIssues found ({len(all_issues)}):")
-        for item in all_issues[:25]:
-            print(" -", item)
-        if len(all_issues) > 25:
-            print(f" ... and {len(all_issues) - 25} more")
+def _effective_slippage(price: float, market: str, rvol: float) -> tuple[float, bool]:
+    floor = MIN_SA_PRICE if market == "SA" else MIN_US_PRICE
+    low_flag = bool(price < floor)
+    if low_flag and rvol < LOW_PRICE_OVERRIDE_RVOL:
+        bps = LOW_PRICE_SLIPPAGE_BPS
     else:
-        print("\nSignals JSON check: PASSED (0 issues).")
+        bps = BASE_SLIPPAGE_BPS
+    return price * (bps / 10000.0), low_flag
 
 
-def verify_history_csv(path: str = "signals_history.csv") -> None:
-    if not os.path.exists(path):
-        print(f"\nHistory CSV: {path} not found.")
-        return
-    with open(path, "r", encoding="utf-8") as f:
-        rows = list(csv.DictReader(f))
-    print(f"\nHistory CSV: {len(rows)} recorded ENTRY rows.")
-    if rows:
-        markets = Counter(r.get("market", "?") for r in rows)
-        print("History by market:", dict(markets))
+def build_4h_zone_mask(m15_index: pd.DatetimeIndex, h4: pd.DataFrame) -> pd.Series:
+    if h4.empty:
+        return pd.Series(False, index=m15_index)
+    prev_low = h4["low"].shift(1).rolling(20).min()
+    sweep_4h = (h4["low"] < prev_low) & (h4["close"] > prev_low) & (h4["close"] > h4["open"])
+    fvg_4h = h4["low"] > h4["high"].shift(2)
+    zone_events = h4.index[sweep_4h | fvg_4h]
+
+    ttl = pd.Timedelta(hours=MTF_ZONE_TTL_HOURS)
+    mask = pd.Series(False, index=m15_index)
+    for ts in zone_events:
+        ready_time = ts + pd.Timedelta(hours=4)
+        mask |= (m15_index >= ready_time) & (m15_index <= ready_time + ttl)
+    return mask
+
+
+def simulate_trade(
+    df_15m: pd.DataFrame,
+    entry_idx: int,
+    entry_price: float,
+    atr_val: float,
+    market: str,
+    rvol: float,
+    exit_mode: str = "partial_1r",
+) -> TradeResult | None:
+    if atr_val <= 0 or entry_idx + 2 >= len(df_15m):
+        return None
+
+    slip, low_flag = _effective_slippage(entry_price, market, rvol)
+    adj_entry = entry_price + slip
+    risk = MTF_SL_ATR_MULT * atr_val
+    if risk <= 0:
+        return None
+
+    stop = adj_entry - risk
+    tp1 = adj_entry + risk
+    target = adj_entry + (risk * MTF_RR)
+
+    active_stop = stop
+    tp1_hit = False
+    realized_r = 0.0
+    exit_price = adj_entry
+    exit_reason = "time_exit"
+
+    end_idx = min(len(df_15m) - 1, entry_idx + MAX_HOLD_BARS_15M)
+    for j in range(entry_idx + 1, end_idx + 1):
+        bar = df_15m.iloc[j]
+        low_j = float(bar["low"])
+        high_j = float(bar["high"])
+
+        if low_j <= active_stop:
+            exit_price = active_stop - slip
+            if exit_mode == "partial_1r" and tp1_hit:
+                realized_r = 0.5 * 1.0 + 0.5 * ((exit_price - adj_entry) / risk)
+                exit_reason = "be_after_1r"
+            else:
+                realized_r = (exit_price - adj_entry) / risk
+                exit_reason = "stop_loss"
+            break
+
+        if exit_mode == "partial_1r" and not tp1_hit and high_j >= tp1:
+            tp1_hit = True
+            active_stop = adj_entry
+
+        if high_j >= target:
+            exit_price = target - slip
+            if exit_mode == "partial_1r" and tp1_hit:
+                realized_r = 0.5 * 1.0 + 0.5 * ((exit_price - adj_entry) / risk)
+                exit_reason = "partial_tp2"
+            else:
+                realized_r = (exit_price - adj_entry) / risk
+                exit_reason = "full_tp"
+            break
+    else:
+        last_close = float(df_15m.iloc[end_idx]["close"]) - slip
+        exit_price = last_close
+        if exit_mode == "partial_1r" and tp1_hit:
+            realized_r = 0.5 * 1.0 + 0.5 * ((exit_price - adj_entry) / risk)
+            exit_reason = "time_exit_after_1r"
+        else:
+            realized_r = (exit_price - adj_entry) / risk
+
+    return TradeResult(
+        symbol="",
+        market=market,
+        exit_mode=exit_mode,
+        entry_time=str(df_15m.index[entry_idx]),
+        entry=round(adj_entry, 4),
+        stop=round(stop, 4),
+        tp1=round(tp1, 4),
+        target=round(target, 4),
+        exit_price=round(exit_price, 4),
+        exit_reason=exit_reason,
+        r_multiple=round(realized_r, 3),
+        low_price_flag=low_flag,
+    )
+
+
+def backtest_symbol(ticker: str, market: str, exit_mode: str = "partial_1r") -> list[TradeResult]:
+    try:
+        df_15m = yf.download(
+            ticker, period="30d", interval="15m",
+            progress=False, auto_adjust=False, threads=False
+        )
+        df_1h = yf.download(
+            ticker, period="60d", interval="1h",
+            progress=False, auto_adjust=False, threads=False
+        )
+    except Exception:
+        return []
+
+    if df_15m is None or df_15m.empty or df_1h is None or df_1h.empty:
+        return []
+
+    m15 = _normalize_ohlc(df_15m)
+    h1 = _normalize_ohlc(df_1h)
+    if len(m15) < 60 or len(h1) < 55:
+        return []
+
+    h4 = build_4h_from_1h(h1)
+    zone_active_mask = build_4h_zone_mask(m15.index, h4)
+
+    h1_ema50 = h1["close"].ewm(span=50, adjust=False).mean()
+    h1_trend = (h1["close"] > h1_ema50).reindex(m15.index, method="ffill").fillna(False)
+
+    atr14 = compute_atr(m15, 14)
+    rvol_s = compute_rvol_series(m15, MAX_RVOL_CAP)
+
+    rolling_low_prev = m15["low"].shift(1).rolling(20).min()
+    sweep_cond = (m15["low"] < rolling_low_prev) & (m15["close"] > rolling_low_prev) & (m15["close"] > m15["open"])
+    fvg_cond = m15["low"] > m15["high"].shift(2)
+    bos_cond = m15["close"] > m15["high"].shift(1).rolling(8).max()
+
+    trades: list[TradeResult] = []
+    cooldown_until = -1
+
+    for i in range(25, len(m15) - 3):
+        if i <= cooldown_until:
+            continue
+        if not bool(h1_trend.iloc[i]) or not bool(zone_active_mask.iloc[i]):
+            continue
+        rvol_i = float(rvol_s.iloc[i])
+        if rvol_i < MIN_ENTRY_RVOL:
+            continue
+
+        recent_sweep = bool(sweep_cond.iloc[max(0, i - MAX_FVG_BARS_AGO) : i + 1].any())
+        recent_fvg = bool(fvg_cond.iloc[max(0, i - MAX_FVG_BARS_AGO) : i + 1].any())
+        if not (recent_sweep and recent_fvg and bool(bos_cond.iloc[i])):
+            continue
+
+        entry_p = float(m15["close"].iloc[i])
+        atr_v = float(atr14.iloc[i]) if pd.notna(atr14.iloc[i]) else 0.0
+        floor = MIN_SA_PRICE if market == "SA" else MIN_US_PRICE
+        if entry_p < floor and rvol_i < LOW_PRICE_OVERRIDE_RVOL:
+            continue
+
+        res = simulate_trade(m15, i, entry_p, atr_v, market, rvol_i, exit_mode=exit_mode)
+        if res:
+            res.symbol = ticker.replace(".SR", "")
+            trades.append(res)
+            cooldown_until = i + 8
+
+    return trades
+
+
+def summarize(trades: list[TradeResult], exit_mode: str) -> dict:
+    if not trades:
+        return {
+            "exit_mode": exit_mode,
+            "trades": 0,
+            "win_rate_pct": 0.0,
+            "avg_r": 0.0,
+            "total_r": 0.0,
+            "profit_factor": 0.0,
+        }
+    rs = np.array([t.r_multiple for t in trades], dtype=float)
+    wins = rs[rs > 0]
+    losses = rs[rs < 0]
+    gross_win = float(wins.sum()) if len(wins) else 0.0
+    gross_loss = abs(float(losses.sum())) if len(losses) else 0.0
+    pf = round(gross_win / gross_loss, 2) if gross_loss > 0 else (99.0 if gross_win > 0 else 0.0)
+    return {
+        "exit_mode": exit_mode,
+        "trades": int(len(trades)),
+        "win_rate_pct": round(float((rs > 0).mean() * 100.0), 2),
+        "avg_r": round(float(rs.mean()), 3),
+        "total_r": round(float(rs.sum()), 3),
+        "profit_factor": pf,
+    }
+
+
+def main():
+    symbols = load_symbols_from_watchlist("watchlist.txt")
+    report = {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "rules": {
+            "rr": MTF_RR,
+            "sl_atr_mult": MTF_SL_ATR_MULT,
+            "zone_ttl_hours": MTF_ZONE_TTL_HOURS,
+            "min_entry_rvol": MIN_ENTRY_RVOL,
+            "max_rvol_cap": MAX_RVOL_CAP,
+            "max_fvg_bars_ago": MAX_FVG_BARS_AGO,
+            "min_sa_price": MIN_SA_PRICE,
+            "min_us_price": MIN_US_PRICE,
+            "low_price_override_rvol": LOW_PRICE_OVERRIDE_RVOL,
+        },
+        "modes": {},
+    }
+
+    for mode in ("full_tp", "partial_1r"):
+        all_trades: list[TradeResult] = []
+        for sym, mkt in symbols:
+            all_trades.extend(backtest_symbol(sym, mkt, exit_mode=mode))
+        summary = summarize(all_trades, mode)
+        summary["by_market"] = {
+            "SA": summarize([t for t in all_trades if t.market == "SA"], mode),
+            "US": summarize([t for t in all_trades if t.market == "US"], mode),
+        }
+        report["modes"][mode] = summary
+
+    with open("backtest_15m_report.json", "w", encoding="utf-8") as f:
+        json.dump(report, f, ensure_ascii=False, indent=2)
+
+    print(json.dumps(report["modes"], ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
-    verify_signals_json()
-    verify_history_csv()
+    main()
