@@ -1,6 +1,7 @@
 import csv
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -59,9 +60,9 @@ def call_gemini(payload):
   ])
 
   url = (
-        "https://generativelanguage.googleapis.com/v1beta/models/"
-        f"gemini-3.5-flash-lite:generateContent?key={GEMINI_API_KEY}"
-    )
+      "https://generativelanguage.googleapis.com/v1beta/models/"
+      f"gemini-3.5-flash-lite:generateContent?key={GEMINI_API_KEY}"
+  )
   body = {
       "system_instruction": {"parts": [{"text": system_prompt}]},
       "contents": [{
@@ -79,13 +80,24 @@ def call_gemini(payload):
   )
   with urllib.request.urlopen(req, timeout=45) as resp:
     data = json.loads(resp.read().decode("utf-8"))
-  return (
-      data.get("candidates", [{}])[0]
-      .get("content", {})
-      .get("parts", [{}])[0]
-      .get("text", "")
-      .strip()
-  )
+
+  candidates = data.get("candidates") or []
+  if not candidates:
+    return ""
+  parts = candidates[0].get("content", {}).get("parts") or []
+  return "".join(p.get("text", "") for p in parts).strip()
+
+
+def call_gemini_with_retry(payload, retries=3):
+  delays = (3, 7, 15)
+  for attempt in range(retries):
+    try:
+      return call_gemini(payload)
+    except urllib.error.HTTPError as e:
+      if e.code in (429, 500, 502, 503, 504) and attempt < retries - 1:
+        time.sleep(delays[attempt])
+        continue
+      raise
 
 
 def main():
@@ -104,7 +116,7 @@ def main():
     history_rows = load_history_tail()
     payload = build_summary_payload(signals, history_rows)
     try:
-      text = call_gemini(payload)
+      text = call_gemini_with_retry(payload)
       report = {
           "generated_at": now_iso,
           "status": "ok" if text else "empty",
