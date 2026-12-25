@@ -29,6 +29,9 @@ MTF_LOOKBACK_HTF = 20
 MAX_RVOL_CAP = float(os.environ.get("MAX_RVOL_CAP", "10.0"))
 MIN_ENTRY_RVOL = float(os.environ.get("MIN_ENTRY_RVOL", "1.2"))
 MIN_PREP_RVOL = float(os.environ.get("MIN_PREP_RVOL", "0.8"))
+EXCLUDE_RVOL_ANOMALY_FROM_ACTIVE = os.environ.get(
+    "EXCLUDE_RVOL_ANOMALY_FROM_ACTIVE", "true"
+).strip().lower() in ("1", "true", "yes")
 MIN_US_PRICE = float(os.environ.get("MIN_US_PRICE", "5.0"))
 MIN_SA_PRICE = float(os.environ.get("MIN_SA_PRICE", "10.0"))
 MAX_FVG_BARS_AGO = int(os.environ.get("MAX_FVG_BARS_AGO", "20"))
@@ -326,12 +329,13 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
     rvol_entry_ok = bool(rvol >= MIN_ENTRY_RVOL)
     rvol_prep_ok = bool(rvol >= MIN_PREP_RVOL)
     triple_ok = bool(sweep_confirmed and bos_5m and fvg_fresh)
+    anomaly_blocks_active = bool(rvol_anomaly and EXCLUDE_RVOL_ANOMALY_FROM_ACTIVE)
 
-    if mtf["is_entry_raw"] and triple_ok and rvol_entry_ok and not low_price_flag:
+    if mtf["is_entry_raw"] and triple_ok and rvol_entry_ok and not low_price_flag and not anomaly_blocks_active:
         stage = "ENTRY"
         stage_ar = "إشارة دخول"
         score = 98
-    elif mtf["is_prep_raw"] and triple_ok and rvol_prep_ok and not low_price_flag:
+    elif mtf["is_prep_raw"] and triple_ok and rvol_prep_ok and not low_price_flag and not anomaly_blocks_active:
         stage = "PREP"
         stage_ar = "تجهيز"
         score = 78
