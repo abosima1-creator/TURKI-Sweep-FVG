@@ -4,7 +4,7 @@ import os
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import numpy as np
 import pandas as pd
 import yfinance as yf
@@ -25,6 +25,9 @@ MTF_RR = 2.0
 MTF_SL_ATR_MULT = 1.0
 MTF_ZONE_TTL_HOURS = 48
 MTF_LOOKBACK_HTF = 20
+
+MAX_RVOL_CAP = float(os.environ.get("MAX_RVOL_CAP", "10.0"))
+DEDUP_WINDOW_HOURS = float(os.environ.get("HISTORY_DEDUP_HOURS", "4.0"))
 
 SA_NAMES = {
     "1120": "الراجحي",
@@ -229,6 +232,23 @@ def evaluate_mtf_signal(
     }
 
 
+def compute_rvol_safe(m5: pd.DataFrame, cap: float = MAX_RVOL_CAP):
+    vol_series = m5["volume"].tail(21)
+    if len(vol_series) < 2:
+        return 0.0, 0.0, False
+    curr_vol = float(vol_series.iloc[-1] or 0.0)
+    hist_vol = vol_series.iloc[:-1]
+    avg_vol = float(hist_vol[hist_vol > 0].tail(20).mean() or 0.0)
+    if avg_vol <= 0 or curr_vol <= 0:
+        return 0.0, 0.0, False
+    raw_rvol = round(curr_vol / avg_vol, 2)
+    if not np.isfinite(raw_rvol):
+        return 0.0, 0.0, False
+    anomaly = raw_rvol > cap
+    capped_rvol = round(min(raw_rvol, cap), 2)
+    return capped_rvol, raw_rvol, anomaly
+
+
 def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
     clean_sym = ticker.replace(".SR", "")
     name_ar = SA_NAMES.get(clean_sym, clean_sym)
@@ -268,9 +288,7 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
         except Exception:
             pass
 
-    avg_vol = float(m5["volume"].tail(20).mean() or 0.0)
-    curr_vol = float(m5["volume"].iloc[-1] or 0.0)
-    rvol = round(curr_vol / avg_vol, 2) if avg_vol > 0 else 0.0
+    rvol, rvol_raw, rvol_anomaly = compute_rvol_safe(m5, MAX_RVOL_CAP)
 
     p_lows, _ = find_pivots(h4.iloc[:-1], left=2, right=2)
     ref_low = p_lows[-1][1] if p_lows else float(h4["low"].iloc[-12:-1].min())
@@ -304,6 +322,9 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
         stage_ar = "مراقبة"
         score = 20
 
+    if rvol_anomaly:
+        score = max(10, score - 8)
+
     return {
         "symbol": clean_sym,
         "name_ar": name_ar,
@@ -312,12 +333,14 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
         "change_pct": round(chg_pct, 2),
         "price_source": price_source,
         "rvol": rvol,
+        "rvol_raw": rvol_raw,
+        "rvol_anomaly": rvol_anomaly,
         "sweep_4h": sweep_confirmed,
         "bos_5m": bos_5m,
         "fvg": fvg,
         "stage": stage,
         "stage_ar": stage_ar,
-        "score": score,
+        "score": int(score),
         "exit_mode": EXIT_MODE,
         "row_color": STAGE_COLORS.get(stage, "gray"),
         "stop": mtf["stop"],
@@ -329,17 +352,61 @@ def analyze_symbol(ticker: str, market: str, finnhub_key: str = ""):
     }
 
 
+def _parse_ts_utc(raw: str):
+    if not raw:
+        return None
+    s = str(raw).replace(" UTC", "").strip()
+    for fmt in ("%Y-%m-%d %H:%M", "%Y-%m-%d %H:%M:%S"):
+        try:
+            return datetime.strptime(s, fmt).replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+    try:
+        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
 def append_entry_history(rows, ts_utc: str, path: str = "signals_history.csv"):
     entries = [r for r in rows if r.get("stage") == "ENTRY"]
     if not entries:
         return
+
+    now_dt = _parse_ts_utc(ts_utc) or datetime.now(timezone.utc)
+    dedup_delta = timedelta(hours=DEDUP_WINDOW_HOURS)
+    last_seen = {}
+
     file_exists = os.path.exists(path)
-    fields = ["ts_utc", "market", "symbol", "name_ar", "price", "stop", "tp1", "target", "exit_mode", "rvol", "score"]
+    if file_exists:
+        try:
+            with open(path, "r", newline="", encoding="utf-8", errors="ignore") as f:
+                for row in csv.DictReader(f):
+                    key = (
+                        str(row.get("market", "")).strip(),
+                        str(row.get("symbol", "")).strip(),
+                        str(row.get("stage", "ENTRY")).strip(),
+                    )
+                    dt = _parse_ts_utc(row.get("ts_utc", ""))
+                    if dt and (key not in last_seen or dt > last_seen[key]):
+                        last_seen[key] = dt
+        except Exception:
+            pass
+
+    fields = [
+        "ts_utc", "market", "symbol", "name_ar", "price",
+        "stop", "tp1", "target", "exit_mode", "rvol", "rvol_anomaly", "score"
+    ]
+    written = 0
     with open(path, "a", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields)
         if not file_exists:
             w.writeheader()
         for r in entries:
+            key = (r["market"], r["symbol"], r["stage"])
+            prev_dt = last_seen.get(key)
+            if prev_dt and (now_dt - prev_dt) < dedup_delta:
+                continue
             w.writerow({
                 "ts_utc": ts_utc,
                 "market": r["market"],
@@ -351,8 +418,14 @@ def append_entry_history(rows, ts_utc: str, path: str = "signals_history.csv"):
                 "target": r.get("target"),
                 "exit_mode": r.get("exit_mode", EXIT_MODE),
                 "rvol": r["rvol"],
-                "score": r["score"],
+                "rvol_anomaly": bool(r.get("rvol_anomaly", False)),
+                "score": int(r.get("score", 0) or 0),
             })
+            last_seen[key] = now_dt
+            written += 1
+
+    if written:
+        print(f"Appended {written} deduplicated ENTRY rows to {path}")
 
 
 def send_telegram_entries(rows, ts_utc: str):
@@ -366,8 +439,9 @@ def send_telegram_entries(rows, ts_utc: str):
     lines = [f"🚨 <b>TURKI MTF ENTRY</b> ({EXIT_MODE} | {ts_utc})"]
     for r in entries:
         tp_txt = f"TP1 {r['tp1']} / TP2 {r['target']}" if r.get("tp1") else f"TP {r['target']}"
+        flag = " ⚠️RVOL" if r.get("rvol_anomaly") else ""
         lines.append(
-            f"• <b>{r['symbol']}</b> [{r['market']}] — دخول {r['price']} | وقف {r['stop']} | {tp_txt}"
+            f"• <b>{r['symbol']}</b> [{r['market']}] — دخول {r['price']} | وقف {r['stop']} | {tp_txt}{flag}"
         )
     msg = "\n".join(lines)
     url = f"https://api.telegram.org/bot{token}/sendMessage"
