@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25 15:26 UTC",
+  "updated_at": "2026-12-25 15:30 UTC",
   "strategy": "MTF 4h Zone (48h) + 1H EMA50 + 5M FVG (full_tp)",
   "SA": [
     {
@@ -26,6 +26,7 @@
       "stop": 26.1914,
       "tp1": null,
       "target": 26.2772,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 26.2822
@@ -58,6 +59,7 @@
       "stop": 90.0857,
       "tp1": null,
       "target": 90.5786,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 91.7936
@@ -90,6 +92,7 @@
       "stop": 109.3429,
       "tp1": null,
       "target": 110.1142,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 110.5006
@@ -118,6 +121,7 @@
       "stop": 35.9871,
       "tp1": null,
       "target": 36.0858,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 36.0337
@@ -146,6 +150,7 @@
       "stop": 58.9821,
       "tp1": null,
       "target": 59.1858,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 59.3822
@@ -178,6 +183,7 @@
       "stop": 20.9179,
       "tp1": null,
       "target": 21.0142,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 21.0087
@@ -206,6 +212,7 @@
       "stop": 15.2079,
       "tp1": null,
       "target": 15.3042,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 15.6607
@@ -234,6 +241,7 @@
       "stop": 55.1,
       "tp1": null,
       "target": 55.4,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 55.7602
@@ -262,6 +270,7 @@
       "stop": 48.18,
       "tp1": null,
       "target": 48.36,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 48.4439
@@ -294,6 +303,7 @@
       "stop": 56.2607,
       "tp1": null,
       "target": 56.5286,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 57.0317
@@ -326,6 +336,7 @@
       "stop": 7.9157,
       "tp1": null,
       "target": 7.9586,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 8.2092
@@ -354,6 +365,7 @@
       "stop": 8.8193,
       "tp1": null,
       "target": 8.8514,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 8.7685
@@ -388,6 +400,7 @@
       "stop": 499.7787,
       "tp1": null,
       "target": 503.2626,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 481.4538
@@ -416,6 +429,7 @@
       "stop": 44.4862,
       "tp1": null,
       "target": 44.6176,
+      "rr_ratio": 2.0,
       "zone_low": 44.49,
       "zone_high": 44.6,
       "ema50_1h": 44.1072
@@ -444,6 +458,7 @@
       "stop": 1341.6575,
       "tp1": null,
       "target": 1353.185,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 1356.7844
@@ -472,6 +487,7 @@
       "stop": 273.9281,
       "tp1": null,
       "target": 275.0738,
+      "rr_ratio": 2.0,
       "zone_low": 273.36,
       "zone_high": 274.83,
       "ema50_1h": 266.038
@@ -500,6 +516,7 @@
       "stop": 731.3383,
       "tp1": null,
       "target": 733.9535,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 717.1518
@@ -532,6 +549,7 @@
       "stop": 184.1853,
       "tp1": null,
       "target": 185.9094,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 182.6023
@@ -564,6 +582,7 @@
       "stop": 259.0157,
       "tp1": null,
       "target": 260.8586,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 251.0449
@@ -592,6 +611,7 @@
       "stop": 147.0782,
       "tp1": null,
       "target": 148.0436,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 147.4984
@@ -620,6 +640,7 @@
       "stop": 392.6289,
       "tp1": null,
       "target": 394.8522,
+      "rr_ratio": 2.0,
       "zone_low": 392.52,
       "zone_high": 393.96,
       "ema50_1h": 385.5174
@@ -652,6 +673,7 @@
       "stop": 174.1411,
       "tp1": null,
       "target": 174.7378,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 172.949
@@ -680,6 +702,7 @@
       "stop": 395.0851,
       "tp1": null,
       "target": 397.6198,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 377.4815
@@ -708,6 +731,7 @@
       "stop": 209.7304,
       "tp1": null,
       "target": 210.2692,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 204.5711
@@ -740,6 +764,7 @@
       "stop": 51.1943,
       "tp1": null,
       "target": 51.3764,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 50.7938
@@ -772,6 +797,7 @@
       "stop": 725.7422,
       "tp1": null,
       "target": 728.0692,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 711.0625
@@ -804,6 +830,7 @@
       "stop": 640.6192,
       "tp1": null,
       "target": 643.6066,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 630.0185
@@ -836,6 +863,7 @@
       "stop": 83.0999,
       "tp1": null,
       "target": 83.6102,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 82.1381
@@ -864,6 +892,7 @@
       "stop": 306.7043,
       "tp1": null,
       "target": 307.4414,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 302.9726
@@ -896,6 +925,7 @@
       "stop": 366.5497,
       "tp1": null,
       "target": 368.5006,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 360.3239
@@ -928,6 +958,7 @@
       "stop": 116.7871,
       "tp1": null,
       "target": 117.2758,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 116.1148
@@ -956,6 +987,7 @@
       "stop": 296.0836,
       "tp1": null,
       "target": 296.8828,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 292.949
@@ -984,6 +1016,7 @@
       "stop": 358.8385,
       "tp1": null,
       "target": 361.483,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 355.1888
@@ -1012,6 +1045,7 @@
       "stop": 1429.6642,
       "tp1": null,
       "target": 1448.5215,
+      "rr_ratio": 2.0,
       "zone_low": 1433.27,
       "zone_high": 1450.1801,
       "ema50_1h": 1432.6742
@@ -1040,6 +1074,7 @@
       "stop": 68.8696,
       "tp1": null,
       "target": 69.4108,
+      "rr_ratio": 2.0,
       "zone_low": 68.945,
       "zone_high": 69.451,
       "ema50_1h": 67.8995
@@ -1068,6 +1103,7 @@
       "stop": 63.8343,
       "tp1": null,
       "target": 64.0314,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 63.3055
@@ -1096,6 +1132,7 @@
       "stop": 67.1307,
       "tp1": null,
       "target": 67.7886,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 63.8289
@@ -1124,6 +1161,7 @@
       "stop": 78.3075,
       "tp1": null,
       "target": 78.825,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 78.6886
@@ -1156,6 +1194,7 @@
       "stop": 567.0129,
       "tp1": null,
       "target": 568.5643,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 560.0048
@@ -1188,6 +1227,7 @@
       "stop": 112.8067,
       "tp1": null,
       "target": 113.2966,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 109.9555
@@ -1220,6 +1260,7 @@
       "stop": 88.3425,
       "tp1": null,
       "target": 88.755,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 88.284
@@ -1252,6 +1293,7 @@
       "stop": 81.4942,
       "tp1": null,
       "target": 81.8716,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 79.7033
@@ -1284,6 +1326,7 @@
       "stop": 451.7179,
       "tp1": null,
       "target": 453.2542,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 454.0784
@@ -1312,6 +1355,7 @@
       "stop": 178.6544,
       "tp1": null,
       "target": 180.3212,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 183.8887
@@ -1344,6 +1388,7 @@
       "stop": 215.3182,
       "tp1": null,
       "target": 216.0736,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 209.917
@@ -1376,6 +1421,7 @@
       "stop": 141.7646,
       "tp1": null,
       "target": 142.2608,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 138.4876
@@ -1408,6 +1454,7 @@
       "stop": 79.5168,
       "tp1": null,
       "target": 79.7964,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 78.5318
@@ -1440,6 +1487,7 @@
       "stop": 89.5309,
       "tp1": null,
       "target": 89.9482,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 88.0837
@@ -1468,6 +1516,7 @@
       "stop": 345.4164,
       "tp1": null,
       "target": 346.3872,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 339.5905
@@ -1500,6 +1549,7 @@
       "stop": 466.1948,
       "tp1": null,
       "target": 468.0404,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 453.0101
@@ -1528,6 +1578,7 @@
       "stop": 438.1697,
       "tp1": null,
       "target": 439.7606,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 424.7759
@@ -1560,6 +1611,7 @@
       "stop": 60.5525,
       "tp1": null,
       "target": 60.845,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 59.9866
@@ -1588,6 +1640,7 @@
       "stop": 296.6226,
       "tp1": null,
       "target": 299.5248,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 305.8133
@@ -1620,6 +1673,7 @@
       "stop": 281.6971,
       "tp1": null,
       "target": 283.8058,
+      "rr_ratio": 2.0,
       "zone_low": 280.51,
       "zone_high": 282.625,
       "ema50_1h": 275.3038
@@ -1652,6 +1706,7 @@
       "stop": 49.4867,
       "tp1": null,
       "target": 49.6316,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 48.5009
@@ -1680,6 +1735,7 @@
       "stop": 160.2508,
       "tp1": null,
       "target": 161.8984,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 162.5607
@@ -1712,6 +1768,7 @@
       "stop": 103.2484,
       "tp1": null,
       "target": 103.7032,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 102.7881
@@ -1740,6 +1797,7 @@
       "stop": 171.825,
       "tp1": null,
       "target": 172.71,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 169.5777
@@ -1772,6 +1830,7 @@
       "stop": 52.3834,
       "tp1": null,
       "target": 52.5682,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 51.7693
@@ -1804,6 +1863,7 @@
       "stop": 36.4443,
       "tp1": null,
       "target": 36.7014,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 35.2632
@@ -1832,6 +1892,7 @@
       "stop": 508.2447,
       "tp1": null,
       "target": 509.6106,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 501.847
@@ -1860,6 +1921,7 @@
       "stop": 1070.9192,
       "tp1": null,
       "target": 1075.2416,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 1047.2051
@@ -1892,6 +1954,7 @@
       "stop": 228.0319,
       "tp1": null,
       "target": 228.8962,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 224.1121
@@ -1924,6 +1987,7 @@
       "stop": 128.4784,
       "tp1": null,
       "target": 129.1882,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 127.3082
@@ -1952,6 +2016,7 @@
       "stop": 475.8719,
       "tp1": null,
       "target": 477.5762,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 472.3491
@@ -1984,6 +2049,7 @@
       "stop": 196.26,
       "tp1": null,
       "target": 197.61,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 194.8043
@@ -2012,6 +2078,7 @@
       "stop": 317.2356,
       "tp1": null,
       "target": 318.2688,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 311.4985
@@ -2044,6 +2111,7 @@
       "stop": 303.9261,
       "tp1": null,
       "target": 305.2278,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 299.494
@@ -2076,6 +2144,7 @@
       "stop": 218.3844,
       "tp1": null,
       "target": 219.4212,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 221.0394
@@ -2104,6 +2173,7 @@
       "stop": 56.8772,
       "tp1": null,
       "target": 57.4856,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 56.5647
@@ -2132,6 +2202,7 @@
       "stop": 13.1024,
       "tp1": null,
       "target": 13.2302,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 12.7935
@@ -2160,6 +2231,7 @@
       "stop": 479.6037,
       "tp1": null,
       "target": 484.1526,
+      "rr_ratio": 2.0,
       "zone_low": 480.27,
       "zone_high": 487.37,
       "ema50_1h": 474.8118
@@ -2188,6 +2260,7 @@
       "stop": 201.7878,
       "tp1": null,
       "target": 203.0844,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 190.1061
@@ -2220,6 +2293,7 @@
       "stop": 96.0011,
       "tp1": null,
       "target": 96.6878,
+      "rr_ratio": 2.0,
       "zone_low": 95.02,
       "zone_high": 96.57,
       "ema50_1h": 92.9386
@@ -2252,6 +2326,7 @@
       "stop": 80.6559,
       "tp1": null,
       "target": 81.0282,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 80.4107
@@ -2284,6 +2359,7 @@
       "stop": 284.0892,
       "tp1": null,
       "target": 285.4416,
+      "rr_ratio": 2.0,
       "zone_low": 280.42,
       "zone_high": 285.33,
       "ema50_1h": 277.6849
@@ -2312,6 +2388,7 @@
       "stop": 209.029,
       "tp1": null,
       "target": 210.082,
+      "rr_ratio": 2.0,
       "zone_low": 206.5,
       "zone_high": 209.6,
       "ema50_1h": 205.1783
@@ -2344,6 +2421,7 @@
       "stop": 1049.0225,
       "tp1": null,
       "target": 1052.0151,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 1035.5013
@@ -2376,6 +2454,7 @@
       "stop": 163.1698,
       "tp1": null,
       "target": 163.8904,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 160.3039
@@ -2404,6 +2483,7 @@
       "stop": 48.7682,
       "tp1": null,
       "target": 48.9836,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 47.3634
@@ -2432,6 +2512,7 @@
       "stop": 278.6364,
       "tp1": null,
       "target": 281.2572,
+      "rr_ratio": 2.0,
       "zone_low": 278.0,
       "zone_high": 282.01,
       "ema50_1h": 297.9037
@@ -2464,6 +2545,7 @@
       "stop": 192.2209,
       "tp1": null,
       "target": 192.9082,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 187.0431
@@ -2492,6 +2574,7 @@
       "stop": 172.6384,
       "tp1": null,
       "target": 173.3932,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 165.9284
@@ -2520,6 +2603,7 @@
       "stop": 736.7946,
       "tp1": null,
       "target": 739.6308,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 712.3294
@@ -2552,6 +2636,7 @@
       "stop": 288.6646,
       "tp1": null,
       "target": 289.9708,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 280.367
@@ -2584,6 +2669,7 @@
       "stop": 292.5339,
       "tp1": null,
       "target": 293.9022,
+      "rr_ratio": 2.0,
       "zone_low": 290.9,
       "zone_high": 293.145,
       "ema50_1h": 284.3322
@@ -2612,6 +2698,7 @@
       "stop": 758.3658,
       "tp1": null,
       "target": 765.9084,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 776.236
@@ -2640,6 +2727,7 @@
       "stop": 34.13,
       "tp1": null,
       "target": 34.235,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 33.1455
@@ -2672,6 +2760,7 @@
       "stop": 424.292,
       "tp1": null,
       "target": 428.486,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 443.3476
@@ -2700,6 +2789,7 @@
       "stop": 207.7282,
       "tp1": null,
       "target": 208.9636,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 199.8189
@@ -2732,6 +2822,7 @@
       "stop": 27.5803,
       "tp1": null,
       "target": 27.8794,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 25.5746
@@ -2764,6 +2855,7 @@
       "stop": 166.7245,
       "tp1": null,
       "target": 167.731,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 164.6023
@@ -2796,6 +2888,7 @@
       "stop": 249.4992,
       "tp1": null,
       "target": 253.5516,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 244.1008
@@ -2828,6 +2921,7 @@
       "stop": 397.2108,
       "tp1": null,
       "target": 400.6284,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 381.8031
@@ -2856,6 +2950,7 @@
       "stop": 193.4175,
       "tp1": null,
       "target": 194.625,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 196.2751
@@ -2888,6 +2983,7 @@
       "stop": 610.8926,
       "tp1": null,
       "target": 615.0549,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 618.9717
@@ -2916,6 +3012,7 @@
       "stop": 141.4586,
       "tp1": null,
       "target": 142.5728,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 136.1605
@@ -2948,6 +3045,7 @@
       "stop": 65.4035,
       "tp1": null,
       "target": 66.473,
+      "rr_ratio": 2.0,
       "zone_low": 62.51,
       "zone_high": 65.86,
       "ema50_1h": 60.368
@@ -2980,6 +3078,7 @@
       "stop": 78.792,
       "tp1": null,
       "target": 78.996,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 76.6127
@@ -3012,6 +3111,7 @@
       "stop": 83.8073,
       "tp1": null,
       "target": 84.2054,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 81.4563
@@ -3044,6 +3144,7 @@
       "stop": 132.9899,
       "tp1": null,
       "target": 133.3502,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 129.573
@@ -3076,6 +3177,7 @@
       "stop": 52.5355,
       "tp1": null,
       "target": 52.699,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 51.2728
@@ -3104,6 +3206,7 @@
       "stop": 143.2861,
       "tp1": null,
       "target": 145.1578,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 148.1555
@@ -3136,6 +3239,7 @@
       "stop": 107.9101,
       "tp1": null,
       "target": 108.1948,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 105.7273
@@ -3168,6 +3272,7 @@
       "stop": 30.9543,
       "tp1": null,
       "target": 31.0764,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 30.6545
@@ -3196,6 +3301,7 @@
       "stop": 51.3331,
       "tp1": null,
       "target": 51.4738,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 49.7837
@@ -3228,6 +3334,7 @@
       "stop": 196.0358,
       "tp1": null,
       "target": 196.6634,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 196.1209
@@ -3256,6 +3363,7 @@
       "stop": 78.425,
       "tp1": null,
       "target": 78.77,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 77.1071
@@ -3288,6 +3396,7 @@
       "stop": 110.8354,
       "tp1": null,
       "target": 111.0892,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 110.4957
@@ -3316,6 +3425,7 @@
       "stop": 105.8894,
       "tp1": null,
       "target": 106.2812,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 105.9199
@@ -3348,6 +3458,7 @@
       "stop": 275.6903,
       "tp1": null,
       "target": 276.8294,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 269.1812
@@ -3380,6 +3491,7 @@
       "stop": 186.925,
       "tp1": null,
       "target": 187.405,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 184.7327
@@ -3408,6 +3520,7 @@
       "stop": 257.391,
       "tp1": null,
       "target": 258.018,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 256.0632
@@ -3440,6 +3553,7 @@
       "stop": 346.3407,
       "tp1": null,
       "target": 347.2386,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 342.4269
@@ -3472,6 +3586,7 @@
       "stop": 119.6784,
       "tp1": null,
       "target": 120.3432,
+      "rr_ratio": 2.0,
       "zone_low": 118.9,
       "zone_high": 119.99,
       "ema50_1h": 115.6818
@@ -3504,6 +3619,7 @@
       "stop": 241.1562,
       "tp1": null,
       "target": 241.8276,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 238.2528
@@ -3532,6 +3648,7 @@
       "stop": 292.4028,
       "tp1": null,
       "target": 293.1744,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 288.2989
@@ -3560,6 +3677,7 @@
       "stop": 203.7026,
       "tp1": null,
       "target": 204.2048,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 197.9331
@@ -3592,6 +3710,7 @@
       "stop": 247.9683,
       "tp1": null,
       "target": 248.6034,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 244.891
@@ -3620,6 +3739,7 @@
       "stop": 682.8995,
       "tp1": null,
       "target": 684.731,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 664.4567
@@ -3652,6 +3772,7 @@
       "stop": 212.2235,
       "tp1": null,
       "target": 212.708,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 209.1487
@@ -3684,6 +3805,7 @@
       "stop": 106.0165,
       "tp1": null,
       "target": 106.507,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 107.1147
@@ -3716,6 +3838,7 @@
       "stop": 31.0355,
       "tp1": null,
       "target": 31.154,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 29.8163
@@ -3744,6 +3867,7 @@
       "stop": 446.3141,
       "tp1": null,
       "target": 447.4418,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 434.4605
@@ -3776,6 +3900,7 @@
       "stop": 26.6954,
       "tp1": null,
       "target": 26.7842,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 26.4703
@@ -3808,6 +3933,7 @@
       "stop": 33.2697,
       "tp1": null,
       "target": 33.4356,
+      "rr_ratio": 2.0,
       "zone_low": 32.894,
       "zone_high": 33.355,
       "ema50_1h": 33.0596
@@ -3840,6 +3966,7 @@
       "stop": 47.1024,
       "tp1": null,
       "target": 47.3052,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 45.5072
@@ -3868,6 +3995,7 @@
       "stop": 96.2343,
       "tp1": null,
       "target": 96.4614,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 95.6323
@@ -3896,6 +4024,7 @@
       "stop": 71.3988,
       "tp1": null,
       "target": 71.5824,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 70.4994
@@ -3928,6 +4057,7 @@
       "stop": 174.8039,
       "tp1": null,
       "target": 175.3472,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 171.1958
@@ -3960,6 +4090,7 @@
       "stop": 37.2536,
       "tp1": null,
       "target": 37.4078,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 36.8014
@@ -3992,6 +4123,7 @@
       "stop": 139.0537,
       "tp1": null,
       "target": 139.6276,
+      "rr_ratio": 2.0,
       "zone_low": 139.1,
       "zone_high": 139.94,
       "ema50_1h": 138.2253
@@ -4020,6 +4152,7 @@
       "stop": 588.474,
       "tp1": null,
       "target": 590.7066,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 570.7185
@@ -4048,6 +4181,7 @@
       "stop": 94.0688,
       "tp1": null,
       "target": 94.2974,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 93.5307
@@ -4076,6 +4210,7 @@
       "stop": 335.2337,
       "tp1": null,
       "target": 336.3626,
+      "rr_ratio": 2.0,
       "zone_low": 334.235,
       "zone_high": 335.89,
       "ema50_1h": 330.2993
@@ -4104,6 +4239,7 @@
       "stop": 1345.7258,
       "tp1": null,
       "target": 1349.7286,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 1333.8045
@@ -4136,6 +4272,7 @@
       "stop": 138.6816,
       "tp1": null,
       "target": 139.1718,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 137.5528
@@ -4168,6 +4305,7 @@
       "stop": 174.3272,
       "tp1": null,
       "target": 174.9806,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 171.546
@@ -4200,6 +4338,7 @@
       "stop": 80.0208,
       "tp1": null,
       "target": 80.4384,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 78.8764
@@ -4232,6 +4371,7 @@
       "stop": 175.8632,
       "tp1": null,
       "target": 176.2136,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 174.2032
@@ -4264,6 +4404,7 @@
       "stop": 224.3319,
       "tp1": null,
       "target": 225.4962,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 224.846
@@ -4296,6 +4437,7 @@
       "stop": 219.1813,
       "tp1": null,
       "target": 219.8674,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 218.7951
@@ -4324,6 +4466,7 @@
       "stop": 115.1187,
       "tp1": null,
       "target": 115.4526,
+      "rr_ratio": 2.0,
       "zone_low": 114.205,
       "zone_high": 115.35,
       "ema50_1h": 112.1176
@@ -4352,6 +4495,7 @@
       "stop": 327.809,
       "tp1": null,
       "target": 328.862,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 324.7494
@@ -4380,6 +4524,7 @@
       "stop": 456.3338,
       "tp1": null,
       "target": 457.8974,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 440.6464
@@ -4412,6 +4557,7 @@
       "stop": 311.342,
       "tp1": null,
       "target": 312.326,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 303.9639
@@ -4440,6 +4586,7 @@
       "stop": 94.2225,
       "tp1": null,
       "target": 94.515,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 93.3606
@@ -4472,6 +4619,7 @@
       "stop": 296.6794,
       "tp1": null,
       "target": 298.5412,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 291.7457
@@ -4504,6 +4652,7 @@
       "stop": 381.735,
       "tp1": null,
       "target": 382.89,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 376.0819
@@ -4536,6 +4685,7 @@
       "stop": 108.4404,
       "tp1": null,
       "target": 108.9042,
+      "rr_ratio": 2.0,
       "zone_low": 108.0,
       "zone_high": 108.7,
       "ema50_1h": 106.5799
@@ -4568,6 +4718,7 @@
       "stop": 242.8695,
       "tp1": null,
       "target": 243.651,
+      "rr_ratio": 2.0,
       "zone_low": 241.98,
       "zone_high": 243.29,
       "ema50_1h": 240.2374
@@ -4596,6 +4747,7 @@
       "stop": 233.8453,
       "tp1": null,
       "target": 235.4494,
+      "rr_ratio": 2.0,
       "zone_low": 231.45,
       "zone_high": 235.279,
       "ema50_1h": 220.7476
@@ -4624,6 +4776,7 @@
       "stop": 331.6436,
       "tp1": null,
       "target": 332.5028,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 323.0227
@@ -4656,6 +4809,7 @@
       "stop": 274.9741,
       "tp1": null,
       "target": 276.1618,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 263.8748
@@ -4688,6 +4842,7 @@
       "stop": 404.7665,
       "tp1": null,
       "target": 406.127,
+      "rr_ratio": 2.0,
       "zone_low": 402.255,
       "zone_high": 405.44,
       "ema50_1h": 395.4692
@@ -4720,6 +4875,7 @@
       "stop": 298.9449,
       "tp1": null,
       "target": 299.9202,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 294.5669
@@ -4752,6 +4908,7 @@
       "stop": 184.9854,
       "tp1": null,
       "target": 185.6442,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 183.569
@@ -4784,6 +4941,7 @@
       "stop": 332.21,
       "tp1": null,
       "target": 333.35,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 332.456
@@ -4816,6 +4974,7 @@
       "stop": 159.8789,
       "tp1": null,
       "target": 160.3622,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 156.3116
@@ -4844,6 +5003,7 @@
       "stop": 136.2207,
       "tp1": null,
       "target": 136.6386,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 132.5822
@@ -4876,6 +5036,7 @@
       "stop": 156.1519,
       "tp1": null,
       "target": 156.9562,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 158.0311
@@ -4908,6 +5069,7 @@
       "stop": 139.6715,
       "tp1": null,
       "target": 140.387,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 139.8312
@@ -4940,6 +5102,7 @@
       "stop": 47.0557,
       "tp1": null,
       "target": 47.2186,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 45.7889
@@ -4968,6 +5131,7 @@
       "stop": 289.6524,
       "tp1": null,
       "target": 290.5752,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 285.1627
@@ -5000,6 +5164,7 @@
       "stop": 3045.9796,
       "tp1": null,
       "target": 3060.9807,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 2986.0447
@@ -5028,6 +5193,7 @@
       "stop": 175.869,
       "tp1": null,
       "target": 176.847,
+      "rr_ratio": 2.0,
       "zone_low": 175.21,
       "zone_high": 176.33,
       "ema50_1h": 175.3739
@@ -5060,6 +5226,7 @@
       "stop": 239.1082,
       "tp1": null,
       "target": 239.9386,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 234.4959
@@ -5088,6 +5255,7 @@
       "stop": 366.774,
       "tp1": null,
       "target": 368.862,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 356.6944
@@ -5120,6 +5288,7 @@
       "stop": 51.2082,
       "tp1": null,
       "target": 51.4086,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 50.1019
@@ -5148,6 +5317,7 @@
       "stop": 397.2419,
       "tp1": null,
       "target": 398.5862,
+      "rr_ratio": 2.0,
       "zone_low": 396.72,
       "zone_high": 398.22,
       "ema50_1h": 395.6576
@@ -5180,6 +5350,7 @@
       "stop": 160.4937,
       "tp1": null,
       "target": 161.7126,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 162.0512
@@ -5212,6 +5383,7 @@
       "stop": 284.0915,
       "tp1": null,
       "target": 285.242,
+      "rr_ratio": 2.0,
       "zone_low": 280.985,
       "zone_high": 285.18,
       "ema50_1h": 278.0385
@@ -5244,6 +5416,7 @@
       "stop": 164.4951,
       "tp1": null,
       "target": 165.0048,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 161.206
@@ -5276,6 +5449,7 @@
       "stop": 566.453,
       "tp1": null,
       "target": 568.829,
+      "rr_ratio": 2.0,
       "zone_low": 561.33,
       "zone_high": 567.385,
       "ema50_1h": 551.5975
@@ -5304,6 +5478,7 @@
       "stop": 253.4523,
       "tp1": null,
       "target": 254.5254,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 247.1756
@@ -5336,6 +5511,7 @@
       "stop": 104.1913,
       "tp1": null,
       "target": 104.7274,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 105.4342
@@ -5364,6 +5540,7 @@
       "stop": 1430.2765,
       "tp1": null,
       "target": 1437.307,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 1421.0891
@@ -5396,6 +5573,7 @@
       "stop": 148.1498,
       "tp1": null,
       "target": 148.5104,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 144.1876
@@ -5424,6 +5602,7 @@
       "stop": 348.3884,
       "tp1": null,
       "target": 349.7432,
+      "rr_ratio": 2.0,
       "zone_low": 347.9,
       "zone_high": 349.83,
       "ema50_1h": 346.1479
@@ -5456,6 +5635,7 @@
       "stop": 286.9593,
       "tp1": null,
       "target": 287.9964,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 281.1186
@@ -5488,6 +5668,7 @@
       "stop": 241.36,
       "tp1": null,
       "target": 242.035,
+      "rr_ratio": 2.0,
       "zone_low": 240.195,
       "zone_high": 242.29,
       "ema50_1h": 237.4769
@@ -5516,6 +5697,7 @@
       "stop": 281.1679,
       "tp1": null,
       "target": 281.8792,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 275.8236
@@ -5548,6 +5730,7 @@
       "stop": 954.2146,
       "tp1": null,
       "target": 956.7759,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 941.3348
@@ -5580,6 +5763,7 @@
       "stop": 133.0164,
       "tp1": null,
       "target": 133.6272,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 127.7823
@@ -5608,6 +5792,7 @@
       "stop": 138.1109,
       "tp1": null,
       "target": 139.5782,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 141.5872
@@ -5640,6 +5825,7 @@
       "stop": 107.3903,
       "tp1": null,
       "target": 107.8094,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 105.491
@@ -5668,6 +5854,7 @@
       "stop": 164.5313,
       "tp1": null,
       "target": 165.8174,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 161.8314
@@ -5696,37 +5883,10 @@
       "stop": 219.6246,
       "tp1": null,
       "target": 222.1008,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 230.5439
-    },
-    {
-      "symbol": "TXN",
-      "name_ar": "TXN",
-      "market": "US",
-      "price": 293.7,
-      "change_pct": 0.15,
-      "price_source": "yfinance",
-      "rvol": 10.0,
-      "rvol_raw": 12.81,
-      "rvol_anomaly": true,
-      "low_price_flag": false,
-      "trend_1h_ok": true,
-      "sweep_4h": false,
-      "bos_5m": false,
-      "fvg": null,
-      "fvg_fresh": false,
-      "stage": "WAIT",
-      "stage_ar": "مراقبة",
-      "score": 12,
-      "exit_mode": "full_tp",
-      "row_color": "gray",
-      "stop": 293.0149,
-      "tp1": null,
-      "target": 295.0702,
-      "zone_low": 292.23,
-      "zone_high": 293.795,
-      "ema50_1h": 288.0259
     },
     {
       "symbol": "VRTX",
@@ -5752,9 +5912,39 @@
       "stop": 524.6675,
       "tp1": null,
       "target": 526.8949,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 523.6628
+    },
+    {
+      "symbol": "TXN",
+      "name_ar": "TXN",
+      "market": "US",
+      "price": 293.7,
+      "change_pct": 0.15,
+      "price_source": "yfinance",
+      "rvol": 10.0,
+      "rvol_raw": 12.81,
+      "rvol_anomaly": true,
+      "low_price_flag": false,
+      "trend_1h_ok": true,
+      "sweep_4h": false,
+      "bos_5m": false,
+      "fvg": null,
+      "fvg_fresh": false,
+      "stage": "WAIT",
+      "stage_ar": "مراقبة",
+      "score": 12,
+      "exit_mode": "full_tp",
+      "row_color": "gray",
+      "stop": 293.0149,
+      "tp1": null,
+      "target": 295.0702,
+      "rr_ratio": 2.0,
+      "zone_low": 292.23,
+      "zone_high": 293.795,
+      "ema50_1h": 288.0259
     },
     {
       "symbol": "ZS",
@@ -5780,6 +5970,7 @@
       "stop": 289.0886,
       "tp1": null,
       "target": 290.9528,
+      "rr_ratio": 2.0,
       "zone_low": 288.24,
       "zone_high": 290.6,
       "ema50_1h": 280.0493
@@ -5808,6 +5999,7 @@
       "stop": 2.847,
       "tp1": null,
       "target": 2.916,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 2.9269
@@ -5840,6 +6032,7 @@
       "stop": 1.075,
       "tp1": null,
       "target": 1.105,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 1.5579
@@ -5872,6 +6065,7 @@
       "stop": 0.1796,
       "tp1": null,
       "target": 0.1883,
+      "rr_ratio": 2.0,
       "zone_low": 0.154,
       "zone_high": 0.1856,
       "ema50_1h": 0.2221
@@ -5900,6 +6094,7 @@
       "stop": 0.4607,
       "tp1": null,
       "target": 0.4856,
+      "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 0.9255
