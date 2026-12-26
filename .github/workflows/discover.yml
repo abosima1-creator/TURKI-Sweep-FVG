@@ -47,7 +47,14 @@ jobs:
           git add -A
           if git diff --staged --quiet; then
             echo "No changes to commit"
-          else
+            exit 0
+          fi
+          git commit -m "chore: update discovered strategies report"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push && exit 0
+            sleep 2
+          done
+          exit 1
             git commit -m "chore: update discovered strategies report"
             git push
           fi
