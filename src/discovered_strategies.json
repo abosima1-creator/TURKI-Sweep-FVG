@@ -1,38 +1,38 @@
 {
-  "generated_at": "2026-12-26T08:42:27.090692+00:00",
+  "generated_at": "2026-12-26T08:52:30.298363+00:00",
   "timeframe": "1h (60d walk-forward 65/35)",
   "rankings": {
     "US": [
       {
         "strategy": "sweep_reversal",
         "train": {
-          "trades": 517,
-          "win_rate": 35.78,
-          "avg_r": 0.011,
-          "total_r": 5.608,
-          "pf": 1.02
+          "trades": 512,
+          "win_rate": 35.55,
+          "avg_r": 0.005,
+          "total_r": 2.359,
+          "pf": 1.01
         },
         "oos": {
-          "trades": 220,
-          "win_rate": 40.0,
-          "avg_r": 0.121,
-          "total_r": 26.648,
-          "pf": 1.2
+          "trades": 223,
+          "win_rate": 39.01,
+          "avg_r": 0.092,
+          "total_r": 20.627,
+          "pf": 1.15
         },
         "oos_by_regime": {
           "RANGE_OR_DOWN": {
-            "trades": 145,
-            "win_rate": 43.45,
-            "avg_r": 0.214,
-            "total_r": 31.095,
-            "pf": 1.38
+            "trades": 144,
+            "win_rate": 42.36,
+            "avg_r": 0.182,
+            "total_r": 26.153,
+            "pf": 1.32
           },
           "SQUEEZE": {
-            "trades": 47,
-            "win_rate": 36.17,
-            "avg_r": -0.003,
-            "total_r": -0.141,
-            "pf": 1.0
+            "trades": 51,
+            "win_rate": 35.29,
+            "avg_r": -0.024,
+            "total_r": -1.219,
+            "pf": 0.96
           },
           "TREND_UP": {
             "trades": 28,
@@ -46,33 +46,33 @@
       {
         "strategy": "trend_breakout",
         "train": {
-          "trades": 678,
-          "win_rate": 32.6,
-          "avg_r": -0.068,
-          "total_r": -45.85,
-          "pf": 0.9
+          "trades": 676,
+          "win_rate": 33.28,
+          "avg_r": -0.047,
+          "total_r": -31.863,
+          "pf": 0.93
         },
         "oos": {
-          "trades": 352,
-          "win_rate": 38.92,
-          "avg_r": 0.081,
-          "total_r": 28.367,
-          "pf": 1.13
+          "trades": 346,
+          "win_rate": 39.02,
+          "avg_r": 0.083,
+          "total_r": 28.553,
+          "pf": 1.14
         },
         "oos_by_regime": {
           "RANGE_OR_DOWN": {
-            "trades": 105,
-            "win_rate": 60.95,
-            "avg_r": 0.739,
-            "total_r": 77.587,
-            "pf": 2.93
+            "trades": 102,
+            "win_rate": 59.8,
+            "avg_r": 0.703,
+            "total_r": 71.703,
+            "pf": 2.78
           },
           "TREND_UP": {
-            "trades": 213,
-            "win_rate": 27.23,
-            "avg_r": -0.275,
-            "total_r": -58.485,
-            "pf": 0.62
+            "trades": 210,
+            "win_rate": 28.1,
+            "avg_r": -0.25,
+            "total_r": -52.416,
+            "pf": 0.65
           },
           "SQUEEZE": {
             "trades": 34,
@@ -86,57 +86,57 @@
       {
         "strategy": "squeeze_breakout",
         "train": {
-          "trades": 379,
-          "win_rate": 37.2,
-          "avg_r": 0.066,
-          "total_r": 24.956,
+          "trades": 380,
+          "win_rate": 37.11,
+          "avg_r": 0.063,
+          "total_r": 23.905,
           "pf": 1.1
         },
         "oos": {
-          "trades": 282,
-          "win_rate": 39.72,
-          "avg_r": 0.072,
-          "total_r": 20.41,
-          "pf": 1.13
+          "trades": 280,
+          "win_rate": 40.0,
+          "avg_r": 0.08,
+          "total_r": 22.467,
+          "pf": 1.14
         },
         "oos_by_regime": {
           "TREND_UP": {
-            "trades": 133,
-            "win_rate": 31.58,
-            "avg_r": -0.197,
-            "total_r": -26.17,
-            "pf": 0.69
+            "trades": 132,
+            "win_rate": 32.58,
+            "avg_r": -0.168,
+            "total_r": -22.135,
+            "pf": 0.73
           },
           "SQUEEZE": {
             "trades": 102,
             "win_rate": 43.14,
             "avg_r": 0.214,
-            "total_r": 21.869,
-            "pf": 1.37
+            "total_r": 21.878,
+            "pf": 1.38
           },
           "RANGE_OR_DOWN": {
-            "trades": 47,
-            "win_rate": 55.32,
-            "avg_r": 0.526,
-            "total_r": 24.711,
-            "pf": 2.19
+            "trades": 46,
+            "win_rate": 54.35,
+            "avg_r": 0.494,
+            "total_r": 22.724,
+            "pf": 2.09
           }
         }
       },
       {
         "strategy": "ema20_pullback",
         "train": {
-          "trades": 1094,
-          "win_rate": 38.3,
-          "avg_r": 0.095,
-          "total_r": 103.562,
-          "pf": 1.15
+          "trades": 1095,
+          "win_rate": 38.17,
+          "avg_r": 0.091,
+          "total_r": 99.498,
+          "pf": 1.14
         },
         "oos": {
           "trades": 623,
           "win_rate": 37.88,
           "avg_r": -0.006,
-          "total_r": -3.753,
+          "total_r": -3.766,
           "pf": 0.99
         },
         "oos_by_regime": {
@@ -144,21 +144,21 @@
             "trades": 420,
             "win_rate": 37.38,
             "avg_r": 0.001,
-            "total_r": 0.351,
+            "total_r": 0.34,
             "pf": 1.0
           },
           "RANGE_OR_DOWN": {
             "trades": 117,
             "win_rate": 41.03,
             "avg_r": 0.056,
-            "total_r": 6.506,
+            "total_r": 6.507,
             "pf": 1.09
           },
           "SQUEEZE": {
             "trades": 86,
             "win_rate": 36.05,
             "avg_r": -0.123,
-            "total_r": -10.61,
+            "total_r": -10.613,
             "pf": 0.81
           }
         }
@@ -166,26 +166,26 @@
       {
         "strategy": "momentum_cont",
         "train": {
-          "trades": 513,
-          "win_rate": 34.31,
-          "avg_r": -0.029,
-          "total_r": -14.93,
-          "pf": 0.96
+          "trades": 514,
+          "win_rate": 35.21,
+          "avg_r": -0.001,
+          "total_r": -0.496,
+          "pf": 1.0
         },
         "oos": {
-          "trades": 238,
-          "win_rate": 27.73,
-          "avg_r": -0.278,
-          "total_r": -66.176,
-          "pf": 0.62
+          "trades": 234,
+          "win_rate": 27.35,
+          "avg_r": -0.291,
+          "total_r": -68.084,
+          "pf": 0.6
         },
         "oos_by_regime": {
           "TREND_UP": {
-            "trades": 235,
-            "win_rate": 27.23,
-            "avg_r": -0.292,
-            "total_r": -68.667,
-            "pf": 0.6
+            "trades": 231,
+            "win_rate": 26.84,
+            "avg_r": -0.306,
+            "total_r": -70.575,
+            "pf": 0.58
           },
           "RANGE_OR_DOWN": {
             "trades": 2,
