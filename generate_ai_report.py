@@ -54,23 +54,16 @@ def _build_local_fallback(payload: dict) -> str:
     top_us = payload["discovery"]["US"]
     top_sa = payload["discovery"]["SA"]
 
+    us_str = ", ".join(f"{x['strategy']} (PF {x['oos_pf']})" for x in top_us) or "لا يوجد"
+    sa_str = ", ".join(f"{x['strategy']} (PF {x['oos_pf']})" for x in top_sa) or "عينة غير كافية"
+
     lines = [
         "1. **حالة الأسواق والسلوك (`regime_1h`):**",
         f"   - الأمريكي (US): {us['total']} سهم | متوافق مع OOS: {us['favored_count']} | التوزيع: {us['regimes']}",
         f"   - السعودي (SA): {sa['total']} سهم | متوافق مع OOS: {sa['favored_count']} | التوزيع: {sa['regimes']}",
         "2. **أفضل الاستراتيجيات حسب OOS:**",
-        us_str = ", ".join(f"{x['strategy']} (PF {x['oos_pf']})" for x in top_us) or "لا يوجد"
-        sa_str = ", ".join(f"{x['strategy']} (PF {x['oos_pf']})" for x in top_sa) or "عينة غير كافية"
-        lines = [
-            "1. **حالة الأسواق والسلوك (`regime_1h`):**",
-            f"   - الأمريكي (US): {us['total']} سهم | متوافق مع OOS: {us['favored_count']} | التوزيع: {us['regimes']}",
-            f"   - السعودي (SA): {sa['total']} سهم | متوافق مع OOS: {sa['favored_count']} | التوزيع: {sa['regimes']}",
-            "2. **أفضل الاستراتيجيات حسب OOS:**",
-            f"   - US: {us_str}",
-            f"   - SA: {sa_str}",
-            "3. **ملاحظات التنفيذ:**",
-            f"   - شذوذ RVOL: {payload['summary'].get('rvol_anomaly_count', 0)} | أسهم منخفضة السعر: {payload['summary'].get('low_price_count', 0)}",
-        ]
+        f"   - US: {us_str}",
+        f"   - SA: {sa_str}",
         "3. **ملاحظات التنفيذ:**",
         f"   - شذوذ RVOL: {payload['summary'].get('rvol_anomaly_count', 0)} | أسهم منخفضة السعر: {payload['summary'].get('low_price_count', 0)}",
     ]
