@@ -72,7 +72,11 @@ def _build_local_fallback(payload: dict) -> str:
 
 
 def _call_gemini(prompt: str, api_key: str) -> tuple[str, str]:
-    models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]
+    models = [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash",
+        "gemini-2.5-flash",
+    ]
     versions = ("v1beta", "v1")
     body = json.dumps({
         "contents": [{"parts": [{"text": prompt}]}],
