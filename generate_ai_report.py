@@ -1,158 +1,181 @@
-import csv
 import json
 import os
-import time
-import urllib.error
 import urllib.request
+from collections import Counter
 from datetime import datetime, timezone
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-SIGNALS_FILE = "signals.json"
-HISTORY_FILE = "signals_history.csv"
-OUTPUT_FILE = "ai_report.json"
+
+def _find_file(filename: str) -> str | None:
+    for path in (filename, os.path.join("src", filename)):
+        if os.path.exists(path):
+            return path
+    return None
 
 
-def load_signals():
-  if not os.path.exists(SIGNALS_FILE):
-    return {}
-  with open(SIGNALS_FILE, "r", encoding="utf-8") as f:
-    return json.load(f)
-
-
-def load_history_tail(limit=40):
-  if not os.path.exists(HISTORY_FILE):
-    return []
-  with open(HISTORY_FILE, "r", encoding="utf-8", errors="ignore") as f:
-    rows = list(csv.DictReader(f))
-  return rows[-limit:]
-
-
-def build_summary_payload(signals, history_rows):
-  if isinstance(signals, dict):
-    sa_rows = signals.get("SA") if isinstance(signals.get("SA"), list) else []
-    us_rows = signals.get("US") if isinstance(signals.get("US"), list) else []
-    fallback = signals.get("signals") or signals.get("rows") or []
-    items = (
-        (sa_rows + us_rows)
-        if (sa_rows or us_rows)
-        else (fallback if isinstance(fallback, list) else [])
-    )
-    updated_at = signals.get("updated_at")
-    sa_count = len(sa_rows)
-    us_count = len(us_rows)
-  else:
-    items = signals if isinstance(signals, list) else []
-    updated_at = None
-    sa_count = 0
-    us_count = 0
-
-  return {
-      "updated_at": updated_at,
-      "total_rows": len(items),
-      "sa_count": sa_count,
-      "us_count": us_count,
-      "top_rows": items[:35],
-      "recent_history": history_rows,
-  }
-
-
-def call_gemini(payload):
-  system_prompt = "\n".join([
-      "أنت محلل كمّي ومراجع استراتيجيات لنظام TURKI Sweep-FVG Radar.",
-      (
-          "القواعد: منطقة طلب 4H (صلاحية 48 ساعة)، فلتر اتجاه 1H أعلى من"
-          " EMA50، فجوة 5M داخل المنطقة، وقف 1.0*ATR14، هدف RR=2.0 أو"
-          " partial_1r."
-      ),
-      (
-          "أعد الرد بالعربية بشكل مختصر ومنظم في 3 نقاط: (1) قراءة حالة"
-          " الإشارات الحالية، (2) أي تعارضات أو نواقص مثل RVOL ضعيف أو أسهم"
-          " منخفضة السعر ذات RR شاذ أو نقص FVG/BOS/Sweep، (3) 3 مقترحات تطوير"
-          " عملية لـ scanner.py أو run_backtest_15m.py."
-      ),
-  ])
-
-  url = (
-      "https://generativelanguage.googleapis.com/v1beta/models/"
-      f"gemini-3.5-flash-lite:generateContent?key={GEMINI_API_KEY}"
-  )
-  body = {
-      "system_instruction": {"parts": [{"text": system_prompt}]},
-      "contents": [{
-          "role": "user",
-          "parts": [{"text": json.dumps(payload, ensure_ascii=False)}],
-      }],
-      "generationConfig": {"temperature": 0.25},
-  }
-
-  req = urllib.request.Request(
-      url,
-      data=json.dumps(body).encode("utf-8"),
-      headers={"Content-Type": "application/json"},
-      method="POST",
-  )
-  with urllib.request.urlopen(req, timeout=45) as resp:
-    data = json.loads(resp.read().decode("utf-8"))
-
-  candidates = data.get("candidates") or []
-  if not candidates:
-    return ""
-  parts = candidates[0].get("content", {}).get("parts") or []
-  return "".join(p.get("text", "") for p in parts).strip()
-
-
-def call_gemini_with_retry(payload, retries=3):
-  delays = (3, 7, 15)
-  for attempt in range(retries):
+def _load_json(filename: str, default: dict) -> dict:
+    path = _find_file(filename)
+    if not path:
+        return default
     try:
-      return call_gemini(payload)
-    except urllib.error.HTTPError as e:
-      if e.code in (429, 500, 502, 503, 504) and attempt < retries - 1:
-        time.sleep(delays[attempt])
-        continue
-      raise
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else default
+    except Exception:
+        return default
+
+
+def _regime_breakdown(rows: list[dict]) -> dict:
+    counts = Counter(str(r.get("regime_1h") or "UNKNOWN") for r in rows if isinstance(r, dict))
+    favored = sum(1 for r in rows if isinstance(r, dict) and r.get("regime_favored"))
+    return {
+        "total": len(rows),
+        "favored_count": favored,
+        "regimes": dict(counts),
+    }
+
+
+def _top_oos_strategies(disc: dict, market: str, limit: int = 3) -> list[dict]:
+    rankings = (disc.get("rankings") or {}).get(market) or []
+    out = []
+    for item in rankings[:limit]:
+        oos = item.get("oos") or {}
+        out.append({
+            "strategy": item.get("strategy"),
+            "oos_pf": oos.get("pf"),
+            "oos_avg_r": oos.get("avg_r"),
+            "oos_trades": oos.get("trades"),
+        })
+    return out
+
+
+def _build_local_fallback(payload: dict) -> str:
+    us = payload["markets"]["US"]
+    sa = payload["markets"]["SA"]
+    top_us = payload["discovery"]["US"]
+    top_sa = payload["discovery"]["SA"]
+
+    lines = [
+        "1. **حالة الأسواق والسلوك (`regime_1h`):**",
+        f"   - الأمريكي (US): {us['total']} سهم | متوافق مع OOS: {us['favored_count']} | التوزيع: {us['regimes']}",
+        f"   - السعودي (SA): {sa['total']} سهم | متوافق مع OOS: {sa['favored_count']} | التوزيع: {sa['regimes']}",
+        "2. **أفضل الاستراتيجيات حسب OOS:**",
+        f"   - US: {', '.join(f\"{x['strategy']} (PF {x['oos_pf']})\" for x in top_us) or 'لا يوجد'}",
+        f"   - SA: {', '.join(f\"{x['strategy']} (PF {x['oos_pf']})\" for x in top_sa) or 'عينة غير كافية'}",
+        "3. **ملاحظات التنفيذ:**",
+        f"   - شذوذ RVOL: {payload['summary'].get('rvol_anomaly_count', 0)} | أسهم منخفضة السعر: {payload['summary'].get('low_price_count', 0)}",
+    ]
+    return "\n".join(lines)
+
+
+def _call_gemini(prompt: str, api_key: str) -> tuple[str, str]:
+    models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]
+    body = json.dumps({
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.25},
+    }).encode("utf-8")
+
+    errors = []
+    for model in models:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        req = urllib.request.Request(
+            url,
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            text = (
+                data.get("candidates", [{}])[0]
+                .get("content", {})
+                .get("parts", [{}])[0]
+                .get("text", "")
+                .strip()
+            )
+            if text:
+                return text, model
+        except Exception as e:
+            errors.append(f"{model}: {e}")
+
+    return "", " | ".join(errors)
 
 
 def main():
-  now_iso = datetime.now(timezone.utc).isoformat()
-  if not GEMINI_API_KEY:
-    report = {
-        "generated_at": now_iso,
-        "status": "no_key",
-        "analysis": (
-            "لم يتم العثور على GEMINI_API_KEY في GitHub Secrets. يعمل النظام"
-            " حالياً على الفحص المحلي فقط."
-        ),
-    }
-  else:
-    signals = load_signals()
-    history_rows = load_history_tail()
-    payload = build_summary_payload(signals, history_rows)
-    try:
-      text = call_gemini_with_retry(payload)
-      report = {
-          "generated_at": now_iso,
-          "status": "ok" if text else "empty",
-          "analysis": text or "لم يُرجع النموذج نصاً تحليلياً.",
-      }
-    except urllib.error.HTTPError as e:
-      err = e.read().decode("utf-8", errors="ignore")
-      report = {
-          "generated_at": now_iso,
-          "status": "error",
-          "analysis": f"خطأ HTTP من Gemini ({e.code}): {err[:300]}",
-      }
-    except Exception as e:
-      report = {
-          "generated_at": now_iso,
-          "status": "error",
-          "analysis": f"تعذر توليد التقرير: {e}",
-      }
+    signals = _load_json("signals.json", {})
+    discovered = _load_json("discovered_strategies.json", {})
 
-  with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
-    json.dump(report, f, ensure_ascii=False, indent=2)
-  print(f"Saved {OUTPUT_FILE} with status={report['status']}")
+    us_rows = signals.get("US") or []
+    sa_rows = signals.get("SA") or []
+    summary = signals.get("summary") or {}
+
+    highlights = []
+    for mkt, rows in (("US", us_rows), ("SA", sa_rows)):
+        for r in rows:
+            if r.get("stage") in ("ENTRY", "PREP", "SWEEP"):
+                highlights.append({
+                    "market": mkt,
+                    "symbol": r.get("symbol"),
+                    "stage": r.get("stage"),
+                    "regime_1h": r.get("regime_1h"),
+                    "matched_strategy": r.get("matched_strategy"),
+                    "rvol": r.get("rvol"),
+                    "rvol_anomaly": r.get("rvol_anomaly"),
+                    "low_price_flag": r.get("low_price_flag"),
+                })
+
+    context_payload = {
+        "signals_updated_at": signals.get("updated_at"),
+        "summary": summary,
+        "markets": {
+            "US": _regime_breakdown(us_rows),
+            "SA": _regime_breakdown(sa_rows),
+        },
+        "discovery": {
+            "US": _top_oos_strategies(discovered, "US"),
+            "SA": _top_oos_strategies(discovered, "SA"),
+        },
+        "active_highlights": highlights[:12],
+    }
+
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    now_iso = datetime.now(timezone.utc).isoformat()
+
+    if api_key:
+        prompt = (
+            "أنت محلل تداول كمي. اكتب تقريراً عربياً مختصراً ودقيقاً مبنياً على البيانات التالية فقط "
+            "(بدون اختراع أرقام أو توصيات قديمة لا تطابق السلوك الحالي):\n"
+            "1. قراءة حالة الإشارات وتوزيع regime_1h في US وSA.\n"
+            "2. مدى توافق الفرص النشطة (ENTRY/PREP/SWEEP) مع أفضل استراتيجيات OOS.\n"
+            "3. أبرز المخاطر (RVOL شاذ، أسهم منخفضة السعر، عينات SA الصغيرة).\n"
+            "4. توصية عملية واحدة للجلسة القادمة.\n\n"
+            f"{json.dumps(context_payload, ensure_ascii=False)}"
+        )
+        analysis, model_used = _call_gemini(prompt, api_key)
+        if analysis:
+            status = "ok"
+        else:
+            status = "fallback"
+            analysis = _build_local_fallback(context_payload) + f"\n\n*(تنبيه Gemini: {model_used})*"
+    else:
+        status = "fallback"
+        model_used = "local_fallback"
+        analysis = _build_local_fallback(context_payload)
+
+    report = {
+        "status": status,
+        "model": model_used,
+        "generated_at": now_iso,
+        "discovery_source": summary.get("discovery_source", "defaults"),
+        "analysis": analysis,
+    }
+
+    out_path = "ai_report.json"
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(report, f, ensure_ascii=False, indent=2)
+
+    print(f"Saved {out_path} (status={status}, model={model_used})")
 
 
 if __name__ == "__main__":
-  main()
+    main()
