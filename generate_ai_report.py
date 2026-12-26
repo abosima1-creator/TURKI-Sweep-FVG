@@ -1,5 +1,6 @@
 import json
 import os
+import urllib.error
 import urllib.request
 from collections import Counter
 from datetime import datetime, timezone
@@ -72,36 +73,50 @@ def _build_local_fallback(payload: dict) -> str:
 
 def _call_gemini(prompt: str, api_key: str) -> tuple[str, str]:
     models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]
+    versions = ("v1beta", "v1")
     body = json.dumps({
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.25},
     }).encode("utf-8")
 
     errors = []
-    for model in models:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-        req = urllib.request.Request(
-            url,
-            data=body,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=25) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            text = (
-                data.get("candidates", [{}])[0]
-                .get("content", {})
-                .get("parts", [{}])[0]
-                .get("text", "")
-                .strip()
+    for version in versions:
+        for model in models:
+            url = f"https://generativelanguage.googleapis.com/{version}/models/{model}:generateContent?key={api_key}"
+            req = urllib.request.Request(
+                url,
+                data=body,
+                headers={"Content-Type": "application/json"},
+                method="POST",
             )
-            if text:
-                return text, model
-        except Exception as e:
-            errors.append(f"{model}: {e}")
+            try:
+                with urllib.request.urlopen(req, timeout=25) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                text = (
+                    data.get("candidates", [{}])[0]
+                    .get("content", {})
+                    .get("parts", [{}])[0]
+                    .get("text", "")
+                    .strip()
+                )
+                if text:
+                    return text, f"{version}/{model}"
+            except urllib.error.HTTPError as e:
+                raw_err = ""
+                try:
+                    raw_err = e.read().decode("utf-8", errors="ignore")
+                except Exception:
+                    raw_err = str(e)
+                try:
+                    err_msg = json.loads(raw_err).get("error", {}).get("message", raw_err)
+                except Exception:
+                    err_msg = raw_err
+                compact = " ".join(str(err_msg).split())[:140]
+                errors.append(f"{version}/{model}: HTTP {e.code} ({compact})")
+            except Exception as e:
+                errors.append(f"{version}/{model}: {e}")
 
-    return "", " | ".join(errors)
+    return "", " | ".join(errors[:6])
 
 
 def main():
@@ -143,6 +158,7 @@ def main():
 
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     now_iso = datetime.now(timezone.utc).isoformat()
+    error_detail = ""
 
     if api_key:
         prompt = (
@@ -154,12 +170,15 @@ def main():
             "4. توصية عملية واحدة للجلسة القادمة.\n\n"
             f"{json.dumps(context_payload, ensure_ascii=False)}"
         )
-        analysis, model_used = _call_gemini(prompt, api_key)
+        analysis, model_or_err = _call_gemini(prompt, api_key)
         if analysis:
             status = "ok"
+            model_used = model_or_err
         else:
             status = "fallback"
-            analysis = _build_local_fallback(context_payload) + f"\n\n*(تنبيه Gemini: {model_used})*"
+            model_used = "local_fallback"
+            error_detail = model_or_err
+            analysis = _build_local_fallback(context_payload) + f"\n\n*(تنبيه Gemini: {error_detail})*"
     else:
         status = "fallback"
         model_used = "local_fallback"
@@ -170,6 +189,7 @@ def main():
         "model": model_used,
         "generated_at": now_iso,
         "discovery_source": summary.get("discovery_source", "defaults"),
+        "error_detail": error_detail,
         "analysis": analysis,
     }
 
@@ -178,6 +198,8 @@ def main():
         json.dump(report, f, ensure_ascii=False, indent=2)
 
     print(f"Saved {out_path} (status={status}, model={model_used})")
+    if error_detail:
+        print(f"Gemini error detail: {error_detail}")
 
 
 if __name__ == "__main__":
