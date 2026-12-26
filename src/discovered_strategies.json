@@ -1,0 +1,354 @@
+{
+  "generated_at": "2026-12-26T08:42:27.090692+00:00",
+  "timeframe": "1h (60d walk-forward 65/35)",
+  "rankings": {
+    "US": [
+      {
+        "strategy": "sweep_reversal",
+        "train": {
+          "trades": 517,
+          "win_rate": 35.78,
+          "avg_r": 0.011,
+          "total_r": 5.608,
+          "pf": 1.02
+        },
+        "oos": {
+          "trades": 220,
+          "win_rate": 40.0,
+          "avg_r": 0.121,
+          "total_r": 26.648,
+          "pf": 1.2
+        },
+        "oos_by_regime": {
+          "RANGE_OR_DOWN": {
+            "trades": 145,
+            "win_rate": 43.45,
+            "avg_r": 0.214,
+            "total_r": 31.095,
+            "pf": 1.38
+          },
+          "SQUEEZE": {
+            "trades": 47,
+            "win_rate": 36.17,
+            "avg_r": -0.003,
+            "total_r": -0.141,
+            "pf": 1.0
+          },
+          "TREND_UP": {
+            "trades": 28,
+            "win_rate": 28.57,
+            "avg_r": -0.154,
+            "total_r": -4.306,
+            "pf": 0.78
+          }
+        }
+      },
+      {
+        "strategy": "trend_breakout",
+        "train": {
+          "trades": 678,
+          "win_rate": 32.6,
+          "avg_r": -0.068,
+          "total_r": -45.85,
+          "pf": 0.9
+        },
+        "oos": {
+          "trades": 352,
+          "win_rate": 38.92,
+          "avg_r": 0.081,
+          "total_r": 28.367,
+          "pf": 1.13
+        },
+        "oos_by_regime": {
+          "RANGE_OR_DOWN": {
+            "trades": 105,
+            "win_rate": 60.95,
+            "avg_r": 0.739,
+            "total_r": 77.587,
+            "pf": 2.93
+          },
+          "TREND_UP": {
+            "trades": 213,
+            "win_rate": 27.23,
+            "avg_r": -0.275,
+            "total_r": -58.485,
+            "pf": 0.62
+          },
+          "SQUEEZE": {
+            "trades": 34,
+            "win_rate": 44.12,
+            "avg_r": 0.273,
+            "total_r": 9.266,
+            "pf": 1.49
+          }
+        }
+      },
+      {
+        "strategy": "squeeze_breakout",
+        "train": {
+          "trades": 379,
+          "win_rate": 37.2,
+          "avg_r": 0.066,
+          "total_r": 24.956,
+          "pf": 1.1
+        },
+        "oos": {
+          "trades": 282,
+          "win_rate": 39.72,
+          "avg_r": 0.072,
+          "total_r": 20.41,
+          "pf": 1.13
+        },
+        "oos_by_regime": {
+          "TREND_UP": {
+            "trades": 133,
+            "win_rate": 31.58,
+            "avg_r": -0.197,
+            "total_r": -26.17,
+            "pf": 0.69
+          },
+          "SQUEEZE": {
+            "trades": 102,
+            "win_rate": 43.14,
+            "avg_r": 0.214,
+            "total_r": 21.869,
+            "pf": 1.37
+          },
+          "RANGE_OR_DOWN": {
+            "trades": 47,
+            "win_rate": 55.32,
+            "avg_r": 0.526,
+            "total_r": 24.711,
+            "pf": 2.19
+          }
+        }
+      },
+      {
+        "strategy": "ema20_pullback",
+        "train": {
+          "trades": 1094,
+          "win_rate": 38.3,
+          "avg_r": 0.095,
+          "total_r": 103.562,
+          "pf": 1.15
+        },
+        "oos": {
+          "trades": 623,
+          "win_rate": 37.88,
+          "avg_r": -0.006,
+          "total_r": -3.753,
+          "pf": 0.99
+        },
+        "oos_by_regime": {
+          "TREND_UP": {
+            "trades": 420,
+            "win_rate": 37.38,
+            "avg_r": 0.001,
+            "total_r": 0.351,
+            "pf": 1.0
+          },
+          "RANGE_OR_DOWN": {
+            "trades": 117,
+            "win_rate": 41.03,
+            "avg_r": 0.056,
+            "total_r": 6.506,
+            "pf": 1.09
+          },
+          "SQUEEZE": {
+            "trades": 86,
+            "win_rate": 36.05,
+            "avg_r": -0.123,
+            "total_r": -10.61,
+            "pf": 0.81
+          }
+        }
+      },
+      {
+        "strategy": "momentum_cont",
+        "train": {
+          "trades": 513,
+          "win_rate": 34.31,
+          "avg_r": -0.029,
+          "total_r": -14.93,
+          "pf": 0.96
+        },
+        "oos": {
+          "trades": 238,
+          "win_rate": 27.73,
+          "avg_r": -0.278,
+          "total_r": -66.176,
+          "pf": 0.62
+        },
+        "oos_by_regime": {
+          "TREND_UP": {
+            "trades": 235,
+            "win_rate": 27.23,
+            "avg_r": -0.292,
+            "total_r": -68.667,
+            "pf": 0.6
+          },
+          "RANGE_OR_DOWN": {
+            "trades": 2,
+            "win_rate": 50.0,
+            "avg_r": 0.257,
+            "total_r": 0.514,
+            "pf": 1.5
+          },
+          "SQUEEZE": {
+            "trades": 1,
+            "win_rate": 100.0,
+            "avg_r": 1.977,
+            "total_r": 1.977,
+            "pf": 99.0
+          }
+        }
+      }
+    ],
+    "SA": [
+      {
+        "strategy": "ema20_pullback",
+        "train": {
+          "trades": 39,
+          "win_rate": 38.46,
+          "avg_r": 0.059,
+          "total_r": 2.282,
+          "pf": 1.09
+        },
+        "oos": {
+          "trades": 32,
+          "win_rate": 18.75,
+          "avg_r": -0.52,
+          "total_r": -16.632,
+          "pf": 0.38
+        },
+        "oos_by_regime": {
+          "SQUEEZE": {
+            "trades": 7,
+            "win_rate": 28.57,
+            "avg_r": -0.145,
+            "total_r": -1.014,
+            "pf": 0.79
+          },
+          "TREND_UP": {
+            "trades": 20,
+            "win_rate": 15.0,
+            "avg_r": -0.672,
+            "total_r": -13.437,
+            "pf": 0.25
+          },
+          "RANGE_OR_DOWN": {
+            "trades": 5,
+            "win_rate": 20.0,
+            "avg_r": -0.436,
+            "total_r": -2.181,
+            "pf": 0.47
+          }
+        }
+      },
+      {
+        "strategy": "trend_breakout",
+        "train": {
+          "trades": 1,
+          "win_rate": 100.0,
+          "avg_r": 1.979,
+          "total_r": 1.979,
+          "pf": 99.0
+        },
+        "oos": {
+          "trades": 0,
+          "win_rate": 0.0,
+          "avg_r": 0.0,
+          "total_r": 0.0,
+          "pf": 0.0
+        },
+        "oos_by_regime": {}
+      },
+      {
+        "strategy": "squeeze_breakout",
+        "train": {
+          "trades": 0,
+          "win_rate": 0.0,
+          "avg_r": 0.0,
+          "total_r": 0.0,
+          "pf": 0.0
+        },
+        "oos": {
+          "trades": 1,
+          "win_rate": 0.0,
+          "avg_r": -1.031,
+          "total_r": -1.031,
+          "pf": 0.0
+        },
+        "oos_by_regime": {
+          "TREND_UP": {
+            "trades": 1,
+            "win_rate": 0.0,
+            "avg_r": -1.031,
+            "total_r": -1.031,
+            "pf": 0.0
+          }
+        }
+      },
+      {
+        "strategy": "momentum_cont",
+        "train": {
+          "trades": 0,
+          "win_rate": 0.0,
+          "avg_r": 0.0,
+          "total_r": 0.0,
+          "pf": 0.0
+        },
+        "oos": {
+          "trades": 2,
+          "win_rate": 0.0,
+          "avg_r": -1.06,
+          "total_r": -2.121,
+          "pf": 0.0
+        },
+        "oos_by_regime": {
+          "TREND_UP": {
+            "trades": 2,
+            "win_rate": 0.0,
+            "avg_r": -1.06,
+            "total_r": -2.121,
+            "pf": 0.0
+          }
+        }
+      },
+      {
+        "strategy": "sweep_reversal",
+        "train": {
+          "trades": 5,
+          "win_rate": 80.0,
+          "avg_r": 1.369,
+          "total_r": 6.845,
+          "pf": 7.46
+        },
+        "oos": {
+          "trades": 2,
+          "win_rate": 0.0,
+          "avg_r": -1.082,
+          "total_r": -2.163,
+          "pf": 0.0
+        },
+        "oos_by_regime": {
+          "TREND_UP": {
+            "trades": 1,
+            "win_rate": 0.0,
+            "avg_r": -1.097,
+            "total_r": -1.097,
+            "pf": 0.0
+          },
+          "RANGE_OR_DOWN": {
+            "trades": 1,
+            "win_rate": 0.0,
+            "avg_r": -1.066,
+            "total_r": -1.066,
+            "pf": 0.0
+          }
+        }
+      }
+    ]
+  },
+  "ai_verdict": "تعذر توليد ملخص Gemini: HTTP Error 404: Not Found"
+}
