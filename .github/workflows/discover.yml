@@ -1,0 +1,53 @@
+name: Strategy Discovery
+
+on:
+  schedule:
+    - cron: "0 14 * * *" # مرة يومياً الساعة 14:00 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy pandas yfinance
+
+      - name: Run strategy discovery
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BT_SLIPPAGE_BPS: "5.0"
+          DISC_MAX_HOLD_BARS: "32"
+        run: |
+          if [ -f "strategy_discovery.py" ]; then
+            python strategy_discovery.py
+          elif [ -f "src/strategy_discovery.py" ]; then
+            python src/strategy_discovery.py
+          else
+            echo "strategy_discovery.py not found"
+            exit 1
+          fi
+
+      - name: Commit updated discovery report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore: update discovered strategies report"
+            git push
+          fi
