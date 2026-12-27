@@ -49,7 +49,8 @@ def find_trades(d, market, session_only=False):
                 i += 1
                 continue
         entry, stop = float(c[entry_i]), float(gap_low)
-        if entry <= stop or entry < st.MIN_PRICE[market]:
+        cost = 2 * st.COST_BPS[market] / 10000 * entry
+        if entry <= stop or entry < st.MIN_PRICE[market] or cost > st.MAX_COST_R * (entry - stop):
             i += 1
             continue
         target = entry + RR * (entry - stop)
