@@ -22,4 +22,4 @@ jobs:
         run: pip install --upgrade pip && pip install numpy pandas yfinance
 
       - name: Run 15m backtest
-        run: python patterns.py
+        run: python gann_test.py
