@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-26 23:06 UTC",
+  "updated_at": "2026-12-27 02:34 UTC",
   "strategy": "MTF 4h Zone (48h) + 1H EMA50 + 5M FVG (full_tp) + Discovery Routing",
   "summary": {
-    "total": 194,
-    "sa_count": 11,
+    "total": 195,
+    "sa_count": 12,
     "us_count": 183,
     "entry_count": 0,
     "prep_count": 1,
@@ -13,6 +13,39 @@
     "discovery_source": "src/discovered_strategies.json"
   },
   "SA": [
+    {
+      "symbol": "2222",
+      "name_ar": "أرامكو",
+      "market": "SA",
+      "price": 26.22,
+      "change_pct": -0.08,
+      "price_source": "yfinance",
+      "rvol": 8.41,
+      "rvol_raw": 8.41,
+      "rvol_anomaly": false,
+      "low_price_flag": false,
+      "low_price_override": false,
+      "trend_1h_ok": false,
+      "regime_1h": "SQUEEZE",
+      "matched_strategy": "squeeze_breakout",
+      "regime_favored": false,
+      "sweep_4h": false,
+      "bos_5m": false,
+      "fvg": null,
+      "fvg_fresh": false,
+      "stage": "WAIT",
+      "stage_ar": "مراقبة",
+      "score": 20,
+      "exit_mode": "full_tp",
+      "row_color": "gray",
+      "stop": 26.1914,
+      "tp1": null,
+      "target": 26.2772,
+      "rr_ratio": 2.0,
+      "zone_low": null,
+      "zone_high": null,
+      "ema50_1h": 26.2822
+    },
     {
       "symbol": "2381",
       "name_ar": "الحفر العربية",
@@ -151,7 +184,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 59.3824
+      "ema50_1h": 59.3822
     },
     {
       "symbol": "1150",
@@ -188,7 +221,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 21.0088
+      "ema50_1h": 21.0087
     },
     {
       "symbol": "4190",
@@ -287,7 +320,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 48.4441
+      "ema50_1h": 48.4439
     },
     {
       "symbol": "4002",
@@ -433,7 +466,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 481.4536
+      "ema50_1h": 481.4538
     },
     {
       "symbol": "IT",
@@ -479,8 +512,8 @@
       "price": 44.53,
       "change_pct": -0.07,
       "price_source": "yfinance",
-      "rvol": 9.72,
-      "rvol_raw": 9.72,
+      "rvol": 9.73,
+      "rvol_raw": 9.73,
       "rvol_anomaly": false,
       "low_price_flag": false,
       "low_price_override": false,
@@ -503,7 +536,7 @@
       "rr_ratio": 2.0,
       "zone_low": 44.49,
       "zone_high": 44.6,
-      "ema50_1h": 44.1074
+      "ema50_1h": 44.1072
     },
     {
       "symbol": "ASML",
@@ -536,7 +569,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 1356.7888
+      "ema50_1h": 1356.7844
     },
     {
       "symbol": "AMZN",
@@ -569,7 +602,7 @@
       "rr_ratio": 2.0,
       "zone_low": 273.36,
       "zone_high": 274.83,
-      "ema50_1h": 266.0385
+      "ema50_1h": 266.038
     },
     {
       "symbol": "IDXX",
@@ -596,13 +629,13 @@
       "score": 52,
       "exit_mode": "full_tp",
       "row_color": "yellow",
-      "stop": 731.3326,
+      "stop": 731.3383,
       "tp1": null,
-      "target": 733.9649,
+      "target": 733.9535,
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 717.152
+      "ema50_1h": 717.1518
     },
     {
       "symbol": "ARM",
@@ -639,7 +672,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 182.6015
+      "ema50_1h": 182.6023
     },
     {
       "symbol": "CRWD",
@@ -676,7 +709,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 251.0453
+      "ema50_1h": 251.0449
     },
     {
       "symbol": "DLTR",
@@ -742,7 +775,7 @@
       "rr_ratio": 2.0,
       "zone_low": 392.52,
       "zone_high": 393.96,
-      "ema50_1h": 385.5189
+      "ema50_1h": 385.5174
     },
     {
       "symbol": "NET",
@@ -808,7 +841,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 204.571
+      "ema50_1h": 204.5711
     },
     {
       "symbol": "MDLZ",
@@ -942,9 +975,9 @@
       "score": 20,
       "exit_mode": "full_tp",
       "row_color": "gray",
-      "stop": 451.7136,
+      "stop": 451.7179,
       "tp1": null,
-      "target": 453.2628,
+      "target": 453.2542,
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
@@ -1084,7 +1117,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 162.561
+      "ema50_1h": 162.5607
     },
     {
       "symbol": "KMB",
@@ -1115,9 +1148,9 @@
       "score": 20,
       "exit_mode": "full_tp",
       "row_color": "gray",
-      "stop": 103.2491,
+      "stop": 103.2484,
       "tp1": null,
-      "target": 103.7018,
+      "target": 103.7032,
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
@@ -1158,7 +1191,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 51.7694
+      "ema50_1h": 51.7693
     },
     {
       "symbol": "TEAM",
@@ -1167,8 +1200,8 @@
       "price": 128.71,
       "change_pct": 0.18,
       "price_source": "yfinance",
-      "rvol": 5.73,
-      "rvol_raw": 5.73,
+      "rvol": 5.71,
+      "rvol_raw": 5.71,
       "rvol_anomaly": false,
       "low_price_flag": false,
       "low_price_override": false,
@@ -1263,9 +1296,9 @@
       "score": 20,
       "exit_mode": "full_tp",
       "row_color": "gray",
-      "stop": 80.6581,
+      "stop": 80.6559,
       "tp1": null,
-      "target": 81.0238,
+      "target": 81.0282,
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
@@ -1302,7 +1335,7 @@
       "rr_ratio": 2.0,
       "zone_low": 278.0,
       "zone_high": 282.01,
-      "ema50_1h": 297.9034
+      "ema50_1h": 297.9037
     },
     {
       "symbol": "MU",
@@ -1335,7 +1368,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 776.2347
+      "ema50_1h": 776.236
     },
     {
       "symbol": "SNPS",
@@ -1344,8 +1377,8 @@
       "price": 425.69,
       "change_pct": 0.01,
       "price_source": "yfinance",
-      "rvol": 3.99,
-      "rvol_raw": 3.99,
+      "rvol": 3.98,
+      "rvol_raw": 3.98,
       "rvol_anomaly": false,
       "low_price_flag": false,
       "low_price_override": false,
@@ -1436,13 +1469,13 @@
       "score": 20,
       "exit_mode": "full_tp",
       "row_color": "gray",
-      "stop": 610.9026,
+      "stop": 610.8926,
       "tp1": null,
-      "target": 615.0349,
+      "target": 615.0549,
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 618.9706
+      "ema50_1h": 618.9717
     },
     {
       "symbol": "ENTG",
@@ -1549,7 +1582,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 196.1207
+      "ema50_1h": 196.1209
     },
     {
       "symbol": "CHD",
@@ -1580,13 +1613,13 @@
       "score": 20,
       "exit_mode": "full_tp",
       "row_color": "gray",
-      "stop": 110.8339,
+      "stop": 110.8354,
       "tp1": null,
-      "target": 111.0922,
+      "target": 111.0892,
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 110.4961
+      "ema50_1h": 110.4957
     },
     {
       "symbol": "EW",
@@ -1673,7 +1706,7 @@
       "sweep_4h": false,
       "bos_5m": true,
       "fvg": {
-        "bottom": 106.0,
+        "bottom": 106.03,
         "top": 106.1475,
         "bars_ago": 3
       },
@@ -1683,13 +1716,13 @@
       "score": 20,
       "exit_mode": "full_tp",
       "row_color": "gray",
-      "stop": 106.0187,
+      "stop": 106.0165,
       "tp1": null,
-      "target": 106.5026,
+      "target": 106.507,
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 107.1148
+      "ema50_1h": 107.1147
     },
     {
       "symbol": "PFE",
@@ -1796,7 +1829,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 1333.8058
+      "ema50_1h": 1333.8045
     },
     {
       "symbol": "HSY",
@@ -1833,7 +1866,44 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 171.5459
+      "ema50_1h": 171.546
+    },
+    {
+      "symbol": "NOW",
+      "name_ar": "NOW",
+      "market": "US",
+      "price": 80.16,
+      "change_pct": 0.15,
+      "price_source": "yfinance",
+      "rvol": 0.36,
+      "rvol_raw": 0.36,
+      "rvol_anomaly": false,
+      "low_price_flag": false,
+      "low_price_override": false,
+      "trend_1h_ok": true,
+      "regime_1h": "RANGE_OR_DOWN",
+      "matched_strategy": "ema20_pullback",
+      "regime_favored": true,
+      "sweep_4h": false,
+      "bos_5m": false,
+      "fvg": {
+        "bottom": 79.96,
+        "top": 80.06,
+        "bars_ago": 16
+      },
+      "fvg_fresh": false,
+      "stage": "WAIT",
+      "stage_ar": "مراقبة",
+      "score": 20,
+      "exit_mode": "full_tp",
+      "row_color": "gray",
+      "stop": 80.0208,
+      "tp1": null,
+      "target": 80.4384,
+      "rr_ratio": 2.0,
+      "zone_low": null,
+      "zone_high": null,
+      "ema50_1h": 78.8764
     },
     {
       "symbol": "ACN",
@@ -1901,9 +1971,9 @@
       "score": 20,
       "exit_mode": "full_tp",
       "row_color": "gray",
-      "stop": 219.172,
+      "stop": 219.1813,
       "tp1": null,
-      "target": 219.886,
+      "target": 219.8674,
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
@@ -1916,8 +1986,8 @@
       "price": 328.16,
       "change_pct": 0.11,
       "price_source": "yfinance",
-      "rvol": 0.34,
-      "rvol_raw": 0.34,
+      "rvol": 0.33,
+      "rvol_raw": 0.33,
       "rvol_anomaly": false,
       "low_price_flag": false,
       "low_price_override": false,
@@ -2084,7 +2154,7 @@
       "rr_ratio": 2.0,
       "zone_low": 175.21,
       "zone_high": 176.33,
-      "ema50_1h": 175.3733
+      "ema50_1h": 175.3739
     },
     {
       "symbol": "TT",
@@ -2157,43 +2227,6 @@
       "ema50_1h": 162.0512
     },
     {
-      "symbol": "NOW",
-      "name_ar": "NOW",
-      "market": "US",
-      "price": 80.16,
-      "change_pct": 0.15,
-      "price_source": "yfinance",
-      "rvol": 0.13,
-      "rvol_raw": 0.13,
-      "rvol_anomaly": false,
-      "low_price_flag": false,
-      "low_price_override": false,
-      "trend_1h_ok": true,
-      "regime_1h": "RANGE_OR_DOWN",
-      "matched_strategy": "ema20_pullback",
-      "regime_favored": true,
-      "sweep_4h": false,
-      "bos_5m": false,
-      "fvg": {
-        "bottom": 79.96,
-        "top": 80.06,
-        "bars_ago": 16
-      },
-      "fvg_fresh": false,
-      "stage": "WAIT",
-      "stage_ar": "مراقبة",
-      "score": 20,
-      "exit_mode": "full_tp",
-      "row_color": "gray",
-      "stop": 80.0208,
-      "tp1": null,
-      "target": 80.4384,
-      "rr_ratio": 2.0,
-      "zone_low": null,
-      "zone_high": null,
-      "ema50_1h": 78.8765
-    },
-    {
       "symbol": "EL",
       "name_ar": "EL",
       "market": "US",
@@ -2222,9 +2255,9 @@
       "score": 20,
       "exit_mode": "full_tp",
       "row_color": "gray",
-      "stop": 104.1906,
+      "stop": 104.1913,
       "tp1": null,
-      "target": 104.7288,
+      "target": 104.7274,
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
@@ -2237,8 +2270,8 @@
       "price": 116.95,
       "change_pct": 0.01,
       "price_source": "yfinance",
-      "rvol": 0.1,
-      "rvol_raw": 0.1,
+      "rvol": 0.09,
+      "rvol_raw": 0.09,
       "rvol_anomaly": false,
       "low_price_flag": false,
       "low_price_override": false,
@@ -2298,7 +2331,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 63.829
+      "ema50_1h": 63.8289
     },
     {
       "symbol": "MSI",
@@ -2446,7 +2479,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 209.9169
+      "ema50_1h": 209.917
     },
     {
       "symbol": "PEP",
@@ -2483,7 +2516,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 138.488
+      "ema50_1h": 138.4876
     },
     {
       "symbol": "GEHC",
@@ -2529,8 +2562,8 @@
       "price": 89.67,
       "change_pct": -0.09,
       "price_source": "yfinance",
-      "rvol": 7.64,
-      "rvol_raw": 7.64,
+      "rvol": 7.63,
+      "rvol_raw": 7.63,
       "rvol_anomaly": false,
       "low_price_flag": false,
       "low_price_override": false,
@@ -2590,7 +2623,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 339.5892
+      "ema50_1h": 339.5905
     },
     {
       "symbol": "MSFT",
@@ -2627,7 +2660,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 453.01
+      "ema50_1h": 453.0101
     },
     {
       "symbol": "ISRG",
@@ -2660,7 +2693,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 424.7761
+      "ema50_1h": 424.7759
     },
     {
       "symbol": "MDB",
@@ -2697,7 +2730,7 @@
       "rr_ratio": 2.0,
       "zone_low": 280.51,
       "zone_high": 282.625,
-      "ema50_1h": 275.3049
+      "ema50_1h": 275.3038
     },
     {
       "symbol": "CSX",
@@ -2767,7 +2800,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 169.5767
+      "ema50_1h": 169.5777
     },
     {
       "symbol": "TSCO",
@@ -2870,7 +2903,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 1047.2057
+      "ema50_1h": 1047.2051
     },
     {
       "symbol": "CTAS",
@@ -2907,7 +2940,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 224.1124
+      "ema50_1h": 224.1121
     },
     {
       "symbol": "AMGN",
@@ -3047,7 +3080,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 299.4941
+      "ema50_1h": 299.494
     },
     {
       "symbol": "INTC",
@@ -3080,7 +3113,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 56.5644
+      "ema50_1h": 56.5647
     },
     {
       "symbol": "RIVN",
@@ -3146,7 +3179,7 @@
       "rr_ratio": 2.0,
       "zone_low": 480.27,
       "zone_high": 487.37,
-      "ema50_1h": 474.8137
+      "ema50_1h": 474.8118
     },
     {
       "symbol": "FTNT",
@@ -3179,7 +3212,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 190.1056
+      "ema50_1h": 190.1061
     },
     {
       "symbol": "LULU",
@@ -3216,7 +3249,7 @@
       "rr_ratio": 2.0,
       "zone_low": 95.02,
       "zone_high": 96.57,
-      "ema50_1h": 92.9387
+      "ema50_1h": 92.9386
     },
     {
       "symbol": "INTU",
@@ -3286,44 +3319,7 @@
       "rr_ratio": 2.0,
       "zone_low": 206.5,
       "zone_high": 209.6,
-      "ema50_1h": 205.1788
-    },
-    {
-      "symbol": "SBAC",
-      "name_ar": "SBAC",
-      "market": "US",
-      "price": 192.45,
-      "change_pct": 0.08,
-      "price_source": "yfinance",
-      "rvol": 5.02,
-      "rvol_raw": 5.02,
-      "rvol_anomaly": false,
-      "low_price_flag": false,
-      "low_price_override": false,
-      "trend_1h_ok": true,
-      "regime_1h": "TREND_UP",
-      "matched_strategy": "ema20_pullback",
-      "regime_favored": false,
-      "sweep_4h": false,
-      "bos_5m": true,
-      "fvg": {
-        "bottom": 192.14,
-        "top": 192.45,
-        "bars_ago": 0
-      },
-      "fvg_fresh": true,
-      "stage": "WAIT",
-      "stage_ar": "مراقبة",
-      "score": 12,
-      "exit_mode": "full_tp",
-      "row_color": "gray",
-      "stop": 192.2271,
-      "tp1": null,
-      "target": 192.8958,
-      "rr_ratio": 2.0,
-      "zone_low": null,
-      "zone_high": null,
-      "ema50_1h": 187.0432
+      "ema50_1h": 205.1783
     },
     {
       "symbol": "REGN",
@@ -3360,7 +3356,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 1035.5005
+      "ema50_1h": 1035.5013
     },
     {
       "symbol": "GILD",
@@ -3406,8 +3402,8 @@
       "price": 48.84,
       "change_pct": 0.06,
       "price_source": "yfinance",
-      "rvol": 4.85,
-      "rvol_raw": 4.85,
+      "rvol": 4.86,
+      "rvol_raw": 4.86,
       "rvol_anomaly": false,
       "low_price_flag": false,
       "low_price_override": false,
@@ -3433,14 +3429,51 @@
       "ema50_1h": 47.3634
     },
     {
+      "symbol": "SBAC",
+      "name_ar": "SBAC",
+      "market": "US",
+      "price": 192.45,
+      "change_pct": 0.08,
+      "price_source": "yfinance",
+      "rvol": 4.84,
+      "rvol_raw": 4.84,
+      "rvol_anomaly": false,
+      "low_price_flag": false,
+      "low_price_override": false,
+      "trend_1h_ok": true,
+      "regime_1h": "TREND_UP",
+      "matched_strategy": "ema20_pullback",
+      "regime_favored": false,
+      "sweep_4h": false,
+      "bos_5m": true,
+      "fvg": {
+        "bottom": 191.8,
+        "top": 191.92,
+        "bars_ago": 6
+      },
+      "fvg_fresh": false,
+      "stage": "WAIT",
+      "stage_ar": "مراقبة",
+      "score": 12,
+      "exit_mode": "full_tp",
+      "row_color": "gray",
+      "stop": 192.2209,
+      "tp1": null,
+      "target": 192.9082,
+      "rr_ratio": 2.0,
+      "zone_low": null,
+      "zone_high": null,
+      "ema50_1h": 187.0431
+    },
+    {
       "symbol": "TMUS",
       "name_ar": "TMUS",
       "market": "US",
       "price": 172.89,
       "change_pct": -0.01,
       "price_source": "yfinance",
-      "rvol": 4.8,
-      "rvol_raw": 4.8,
+      "rvol": 4.79,
+      "rvol_raw": 4.79,
       "rvol_anomaly": false,
       "low_price_flag": false,
       "low_price_override": false,
@@ -3463,7 +3496,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 165.9288
+      "ema50_1h": 165.9284
     },
     {
       "symbol": "META",
@@ -3496,7 +3529,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 712.3283
+      "ema50_1h": 712.3294
     },
     {
       "symbol": "GOOG",
@@ -3533,7 +3566,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 280.3677
+      "ema50_1h": 280.367
     },
     {
       "symbol": "GOOGL",
@@ -3570,7 +3603,7 @@
       "rr_ratio": 2.0,
       "zone_low": 290.9,
       "zone_high": 293.145,
-      "ema50_1h": 284.3319
+      "ema50_1h": 284.3322
     },
     {
       "symbol": "CPRT",
@@ -3603,7 +3636,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 33.1454
+      "ema50_1h": 33.1455
     },
     {
       "symbol": "PLTR",
@@ -3704,13 +3737,13 @@
       "score": 12,
       "exit_mode": "full_tp",
       "row_color": "gray",
-      "stop": 166.725,
+      "stop": 166.7245,
       "tp1": null,
-      "target": 167.73,
+      "target": 167.731,
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 164.6021
+      "ema50_1h": 164.6023
     },
     {
       "symbol": "MRNA",
@@ -3784,7 +3817,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 381.8048
+      "ema50_1h": 381.8031
     },
     {
       "symbol": "NVDA",
@@ -3817,7 +3850,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 136.1602
+      "ema50_1h": 136.1605
     },
     {
       "symbol": "MSTR",
@@ -3937,8 +3970,8 @@
       "price": 133.11,
       "change_pct": 0.14,
       "price_source": "yfinance",
-      "rvol": 1.69,
-      "rvol_raw": 1.69,
+      "rvol": 1.68,
+      "rvol_raw": 1.68,
       "rvol_anomaly": false,
       "low_price_flag": false,
       "low_price_override": false,
@@ -4039,7 +4072,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 105.7274
+      "ema50_1h": 105.7273
     },
     {
       "symbol": "VZ",
@@ -4105,7 +4138,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 77.1072
+      "ema50_1h": 77.1071
     },
     {
       "symbol": "IQV",
@@ -4173,9 +4206,9 @@
       "score": 12,
       "exit_mode": "full_tp",
       "row_color": "gray",
-      "stop": 186.9243,
+      "stop": 186.925,
       "tp1": null,
-      "target": 187.4064,
+      "target": 187.405,
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
@@ -4360,7 +4393,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 288.2988
+      "ema50_1h": 288.2989
     },
     {
       "symbol": "AMT",
@@ -4393,7 +4426,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 197.9333
+      "ema50_1h": 197.9331
     },
     {
       "symbol": "RSG",
@@ -4457,13 +4490,13 @@
       "score": 12,
       "exit_mode": "full_tp",
       "row_color": "gray",
-      "stop": 682.896,
+      "stop": 682.8995,
       "tp1": null,
-      "target": 684.738,
+      "target": 684.731,
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 664.4571
+      "ema50_1h": 664.4567
     },
     {
       "symbol": "BDX",
@@ -4537,7 +4570,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 29.8162
+      "ema50_1h": 29.8163
     },
     {
       "symbol": "V",
@@ -4607,7 +4640,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 45.507
+      "ema50_1h": 45.5072
     },
     {
       "symbol": "CL",
@@ -4710,7 +4743,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 171.1955
+      "ema50_1h": 171.1958
     },
     {
       "symbol": "CMG",
@@ -4844,9 +4877,9 @@
       "score": 12,
       "exit_mode": "full_tp",
       "row_color": "gray",
-      "stop": 94.0692,
+      "stop": 94.0688,
       "tp1": null,
-      "target": 94.2966,
+      "target": 94.2974,
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
@@ -4877,9 +4910,9 @@
       "score": 12,
       "exit_mode": "full_tp",
       "row_color": "gray",
-      "stop": 335.2344,
+      "stop": 335.2337,
       "tp1": null,
-      "target": 336.3612,
+      "target": 336.3626,
       "rr_ratio": 2.0,
       "zone_low": 334.235,
       "zone_high": 335.89,
@@ -4920,7 +4953,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 137.5522
+      "ema50_1h": 137.5528
     },
     {
       "symbol": "PG",
@@ -4958,43 +4991,6 @@
       "zone_low": null,
       "zone_high": null,
       "ema50_1h": 174.2032
-    },
-    {
-      "symbol": "WST",
-      "name_ar": "WST",
-      "market": "US",
-      "price": 382.12,
-      "change_pct": 0.04,
-      "price_source": "yfinance",
-      "rvol": 0.35,
-      "rvol_raw": 0.35,
-      "rvol_anomaly": false,
-      "low_price_flag": false,
-      "low_price_override": false,
-      "trend_1h_ok": true,
-      "regime_1h": "TREND_UP",
-      "matched_strategy": "ema20_pullback",
-      "regime_favored": false,
-      "sweep_4h": false,
-      "bos_5m": false,
-      "fvg": {
-        "bottom": 380.86,
-        "top": 381.435,
-        "bars_ago": 19
-      },
-      "fvg_fresh": false,
-      "stage": "WAIT",
-      "stage_ar": "مراقبة",
-      "score": 12,
-      "exit_mode": "full_tp",
-      "row_color": "gray",
-      "stop": 381.735,
-      "tp1": null,
-      "target": 382.89,
-      "rr_ratio": 2.0,
-      "zone_low": null,
-      "zone_high": null,
-      "ema50_1h": 376.0819
     },
     {
       "symbol": "UPS",
@@ -5091,13 +5087,13 @@
       "score": 12,
       "exit_mode": "full_tp",
       "row_color": "gray",
-      "stop": 311.3381,
+      "stop": 311.342,
       "tp1": null,
-      "target": 312.3338,
+      "target": 312.326,
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 303.9638
+      "ema50_1h": 303.9639
     },
     {
       "symbol": "MDT",
@@ -5124,9 +5120,9 @@
       "score": 12,
       "exit_mode": "full_tp",
       "row_color": "gray",
-      "stop": 94.2221,
+      "stop": 94.2225,
       "tp1": null,
-      "target": 94.5158,
+      "target": 94.515,
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
@@ -5170,11 +5166,11 @@
       "ema50_1h": 291.7457
     },
     {
-      "symbol": "TSM",
-      "name_ar": "TSM",
+      "symbol": "WST",
+      "name_ar": "WST",
       "market": "US",
-      "price": 348.84,
-      "change_pct": 0.01,
+      "price": 382.12,
+      "change_pct": 0.04,
       "price_source": "yfinance",
       "rvol": 0.31,
       "rvol_raw": 0.31,
@@ -5187,20 +5183,24 @@
       "regime_favored": false,
       "sweep_4h": false,
       "bos_5m": false,
-      "fvg": null,
+      "fvg": {
+        "bottom": 380.86,
+        "top": 381.435,
+        "bars_ago": 19
+      },
       "fvg_fresh": false,
       "stage": "WAIT",
       "stage_ar": "مراقبة",
       "score": 12,
       "exit_mode": "full_tp",
       "row_color": "gray",
-      "stop": 348.3884,
+      "stop": 381.735,
       "tp1": null,
-      "target": 349.7432,
+      "target": 382.89,
       "rr_ratio": 2.0,
-      "zone_low": 347.9,
-      "zone_high": 349.83,
-      "ema50_1h": 346.1501
+      "zone_low": null,
+      "zone_high": null,
+      "ema50_1h": 376.0819
     },
     {
       "symbol": "NEM",
@@ -5310,6 +5310,39 @@
       "ema50_1h": 220.7476
     },
     {
+      "symbol": "NSC",
+      "name_ar": "NSC",
+      "market": "US",
+      "price": 331.93,
+      "change_pct": 0.09,
+      "price_source": "yfinance",
+      "rvol": 0.28,
+      "rvol_raw": 0.28,
+      "rvol_anomaly": false,
+      "low_price_flag": false,
+      "low_price_override": false,
+      "trend_1h_ok": true,
+      "regime_1h": "TREND_UP",
+      "matched_strategy": "ema20_pullback",
+      "regime_favored": false,
+      "sweep_4h": false,
+      "bos_5m": false,
+      "fvg": null,
+      "fvg_fresh": false,
+      "stage": "WAIT",
+      "stage_ar": "مراقبة",
+      "score": 12,
+      "exit_mode": "full_tp",
+      "row_color": "gray",
+      "stop": 331.6436,
+      "tp1": null,
+      "target": 332.5028,
+      "rr_ratio": 2.0,
+      "zone_low": null,
+      "zone_high": null,
+      "ema50_1h": 323.0227
+    },
+    {
       "symbol": "NUE",
       "name_ar": "NUE",
       "market": "US",
@@ -5347,39 +5380,6 @@
       "ema50_1h": 263.8748
     },
     {
-      "symbol": "NSC",
-      "name_ar": "NSC",
-      "market": "US",
-      "price": 331.93,
-      "change_pct": 0.09,
-      "price_source": "yfinance",
-      "rvol": 0.28,
-      "rvol_raw": 0.28,
-      "rvol_anomaly": false,
-      "low_price_flag": false,
-      "low_price_override": false,
-      "trend_1h_ok": true,
-      "regime_1h": "TREND_UP",
-      "matched_strategy": "ema20_pullback",
-      "regime_favored": false,
-      "sweep_4h": false,
-      "bos_5m": false,
-      "fvg": null,
-      "fvg_fresh": false,
-      "stage": "WAIT",
-      "stage_ar": "مراقبة",
-      "score": 12,
-      "exit_mode": "full_tp",
-      "row_color": "gray",
-      "stop": 331.6436,
-      "tp1": null,
-      "target": 332.5028,
-      "rr_ratio": 2.0,
-      "zone_low": null,
-      "zone_high": null,
-      "ema50_1h": 323.0227
-    },
-    {
       "symbol": "ROK",
       "name_ar": "ROK",
       "market": "US",
@@ -5414,7 +5414,7 @@
       "rr_ratio": 2.0,
       "zone_low": 402.255,
       "zone_high": 405.44,
-      "ema50_1h": 395.4696
+      "ema50_1h": 395.4692
     },
     {
       "symbol": "SYK",
@@ -5454,43 +5454,6 @@
       "ema50_1h": 294.5669
     },
     {
-      "symbol": "XOM",
-      "name_ar": "XOM",
-      "market": "US",
-      "price": 160.04,
-      "change_pct": 0.1,
-      "price_source": "yfinance",
-      "rvol": 0.28,
-      "rvol_raw": 0.28,
-      "rvol_anomaly": false,
-      "low_price_flag": false,
-      "low_price_override": false,
-      "trend_1h_ok": true,
-      "regime_1h": "TREND_UP",
-      "matched_strategy": "ema20_pullback",
-      "regime_favored": false,
-      "sweep_4h": false,
-      "bos_5m": false,
-      "fvg": {
-        "bottom": 159.835,
-        "top": 160.005,
-        "bars_ago": 4
-      },
-      "fvg_fresh": true,
-      "stage": "WAIT",
-      "stage_ar": "مراقبة",
-      "score": 12,
-      "exit_mode": "full_tp",
-      "row_color": "gray",
-      "stop": 159.8789,
-      "tp1": null,
-      "target": 160.3622,
-      "rr_ratio": 2.0,
-      "zone_low": null,
-      "zone_high": null,
-      "ema50_1h": 156.3116
-    },
-    {
       "symbol": "A",
       "name_ar": "A",
       "market": "US",
@@ -5525,7 +5488,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 183.5698
+      "ema50_1h": 183.569
     },
     {
       "symbol": "TMO",
@@ -5562,7 +5525,77 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 711.0624
+      "ema50_1h": 711.0625
+    },
+    {
+      "symbol": "XOM",
+      "name_ar": "XOM",
+      "market": "US",
+      "price": 160.04,
+      "change_pct": 0.1,
+      "price_source": "yfinance",
+      "rvol": 0.27,
+      "rvol_raw": 0.27,
+      "rvol_anomaly": false,
+      "low_price_flag": false,
+      "low_price_override": false,
+      "trend_1h_ok": true,
+      "regime_1h": "TREND_UP",
+      "matched_strategy": "ema20_pullback",
+      "regime_favored": false,
+      "sweep_4h": false,
+      "bos_5m": false,
+      "fvg": {
+        "bottom": 159.835,
+        "top": 160.005,
+        "bars_ago": 4
+      },
+      "fvg_fresh": true,
+      "stage": "WAIT",
+      "stage_ar": "مراقبة",
+      "score": 12,
+      "exit_mode": "full_tp",
+      "row_color": "gray",
+      "stop": 159.8789,
+      "tp1": null,
+      "target": 160.3622,
+      "rr_ratio": 2.0,
+      "zone_low": null,
+      "zone_high": null,
+      "ema50_1h": 156.3116
+    },
+    {
+      "symbol": "COP",
+      "name_ar": "COP",
+      "market": "US",
+      "price": 136.36,
+      "change_pct": 0.1,
+      "price_source": "yfinance",
+      "rvol": 0.26,
+      "rvol_raw": 0.26,
+      "rvol_anomaly": false,
+      "low_price_flag": false,
+      "low_price_override": false,
+      "trend_1h_ok": true,
+      "regime_1h": "TREND_UP",
+      "matched_strategy": "ema20_pullback",
+      "regime_favored": false,
+      "sweep_4h": false,
+      "bos_5m": false,
+      "fvg": null,
+      "fvg_fresh": false,
+      "stage": "WAIT",
+      "stage_ar": "مراقبة",
+      "score": 12,
+      "exit_mode": "full_tp",
+      "row_color": "gray",
+      "stop": 136.2207,
+      "tp1": null,
+      "target": 136.6386,
+      "rr_ratio": 2.0,
+      "zone_low": null,
+      "zone_high": null,
+      "ema50_1h": 132.5822
     },
     {
       "symbol": "DG",
@@ -5630,9 +5663,9 @@
       "score": 12,
       "exit_mode": "full_tp",
       "row_color": "gray",
-      "stop": 47.0546,
+      "stop": 47.0557,
       "tp1": null,
-      "target": 47.2208,
+      "target": 47.2186,
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
@@ -5669,7 +5702,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 285.1629
+      "ema50_1h": 285.1627
     },
     {
       "symbol": "DE",
@@ -5780,7 +5813,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 82.1382
+      "ema50_1h": 82.1381
     },
     {
       "symbol": "VLO",
@@ -5883,7 +5916,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 302.9725
+      "ema50_1h": 302.9726
     },
     {
       "symbol": "IBM",
@@ -5914,9 +5947,9 @@
       "score": 12,
       "exit_mode": "full_tp",
       "row_color": "gray",
-      "stop": 284.0872,
+      "stop": 284.0915,
       "tp1": null,
-      "target": 285.2506,
+      "target": 285.242,
       "rr_ratio": 2.0,
       "zone_low": 280.985,
       "zone_high": 285.18,
@@ -5988,9 +6021,9 @@
       "score": 12,
       "exit_mode": "full_tp",
       "row_color": "gray",
-      "stop": 164.4966,
+      "stop": 164.4951,
       "tp1": null,
-      "target": 165.0018,
+      "target": 165.0048,
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
@@ -6031,7 +6064,7 @@
       "rr_ratio": 2.0,
       "zone_low": 561.33,
       "zone_high": 567.385,
-      "ema50_1h": 551.5974
+      "ema50_1h": 551.5975
     },
     {
       "symbol": "PSX",
@@ -6097,40 +6130,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 1421.087
-    },
-    {
-      "symbol": "COP",
-      "name_ar": "COP",
-      "market": "US",
-      "price": 136.36,
-      "change_pct": 0.1,
-      "price_source": "yfinance",
-      "rvol": 0.1,
-      "rvol_raw": 0.1,
-      "rvol_anomaly": false,
-      "low_price_flag": false,
-      "low_price_override": false,
-      "trend_1h_ok": true,
-      "regime_1h": "TREND_UP",
-      "matched_strategy": "ema20_pullback",
-      "regime_favored": false,
-      "sweep_4h": false,
-      "bos_5m": false,
-      "fvg": null,
-      "fvg_fresh": false,
-      "stage": "WAIT",
-      "stage_ar": "مراقبة",
-      "score": 12,
-      "exit_mode": "full_tp",
-      "row_color": "gray",
-      "stop": 136.2207,
-      "tp1": null,
-      "target": 136.6386,
-      "rr_ratio": 2.0,
-      "zone_low": null,
-      "zone_high": null,
-      "ema50_1h": 132.5822
+      "ema50_1h": 1421.0891
     },
     {
       "symbol": "EOG",
@@ -6167,7 +6167,40 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 144.1879
+      "ema50_1h": 144.1876
+    },
+    {
+      "symbol": "TSM",
+      "name_ar": "TSM",
+      "market": "US",
+      "price": 348.84,
+      "change_pct": 0.01,
+      "price_source": "yfinance",
+      "rvol": 0.09,
+      "rvol_raw": 0.09,
+      "rvol_anomaly": false,
+      "low_price_flag": false,
+      "low_price_override": false,
+      "trend_1h_ok": true,
+      "regime_1h": "TREND_UP",
+      "matched_strategy": "ema20_pullback",
+      "regime_favored": false,
+      "sweep_4h": false,
+      "bos_5m": false,
+      "fvg": null,
+      "fvg_fresh": false,
+      "stage": "WAIT",
+      "stage_ar": "مراقبة",
+      "score": 12,
+      "exit_mode": "full_tp",
+      "row_color": "gray",
+      "stop": 348.3884,
+      "tp1": null,
+      "target": 349.7432,
+      "rr_ratio": 2.0,
+      "zone_low": 347.9,
+      "zone_high": 349.83,
+      "ema50_1h": 346.1479
     },
     {
       "symbol": "VMC",
@@ -6344,7 +6377,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 941.3346
+      "ema50_1h": 941.3348
     },
     {
       "symbol": "KLAC",
@@ -6410,7 +6443,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 230.5438
+      "ema50_1h": 230.5439
     },
     {
       "symbol": "VRTX",
@@ -6420,7 +6453,7 @@
       "change_pct": 0.09,
       "price_source": "yfinance",
       "rvol": 10.0,
-      "rvol_raw": 11.59,
+      "rvol_raw": 11.61,
       "rvol_anomaly": true,
       "low_price_flag": false,
       "low_price_override": false,
@@ -6443,7 +6476,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 523.6616
+      "ema50_1h": 523.6628
     },
     {
       "symbol": "LCID",
@@ -6616,7 +6649,7 @@
       "rr_ratio": 2.0,
       "zone_low": null,
       "zone_high": null,
-      "ema50_1h": 355.1864
+      "ema50_1h": 355.1888
     },
     {
       "symbol": "CSCO",
@@ -6719,7 +6752,7 @@
       "rr_ratio": 2.0,
       "zone_low": 68.945,
       "zone_high": 69.451,
-      "ema50_1h": 67.8999
+      "ema50_1h": 67.8995
     },
     {
       "symbol": "PCAR",
@@ -6822,7 +6855,7 @@
       "rr_ratio": 2.0,
       "zone_low": 292.23,
       "zone_high": 293.795,
-      "ema50_1h": 288.0258
+      "ema50_1h": 288.0259
     },
     {
       "symbol": "ZS",
