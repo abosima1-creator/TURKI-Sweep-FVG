@@ -22,4 +22,4 @@ jobs:
         run: pip install --upgrade pip && pip install numpy pandas yfinance
 
       - name: Run 15m backtest
-        run: python run_backtest_15m.py
+        run: python backtest_htf.py
