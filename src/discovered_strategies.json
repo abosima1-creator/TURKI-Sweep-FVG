@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T09:59:54.814474+00:00",
+  "generated_at": "2026-12-27T18:42:06.695557+00:00",
   "timeframe": "1h (60d walk-forward 65/35)",
   "rankings": {
     "US": [
@@ -217,8 +217,8 @@
         "oos": {
           "trades": 30,
           "win_rate": 13.33,
-          "avg_r": -0.612,
-          "total_r": -18.35,
+          "avg_r": -0.616,
+          "total_r": -18.471,
           "pf": 0.3
         },
         "oos_by_regime": {
@@ -232,8 +232,8 @@
           "TREND_UP": {
             "trades": 19,
             "win_rate": 5.26,
-            "avg_r": -0.853,
-            "total_r": -16.199,
+            "avg_r": -0.859,
+            "total_r": -16.321,
             "pf": 0.11
           },
           "RANGE_OR_DOWN": {
