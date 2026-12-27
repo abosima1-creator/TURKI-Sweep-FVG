@@ -1,0 +1,11 @@
+*.py
+*.csv
+*.md
+*.toml
+watchlist.txt
+src/
+.git/
+.github/
+.env*
+.dev.vars
+.assetsignore
