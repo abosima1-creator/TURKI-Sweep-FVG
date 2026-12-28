@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 import numpy as np
 import pandas as pd
 
+import double_bottom
 import strategy as st
 
 STAGE_COLORS = {"ENTRY": "green", "PREP": "blue", "SWEEP": "yellow", "WAIT": "gray"}
@@ -112,6 +113,8 @@ def analyze_symbol(ticker: str, market: str):
     rvol_raw = round(float(last["rvol"]), 2)
     return {
         "symbol": clean_sym,
+        # الاختبار كان على الأمريكي فقط
+        "double_bottom": double_bottom.latest(ticker, market) if market == "US" else None,
         "name_ar": SA_NAMES.get(clean_sym, clean_sym),
         "market": market,
         "price": round(price, 4),

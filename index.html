@@ -300,6 +300,7 @@
             <th>الحالة</th>
             <th>السلوك / الاستراتيجية</th>
             <th>السعر</th>
+            <th>قاع مزدوج (تجريبي)</th>
             <th>الوقف</th>
             <th>الهدف</th>
             <th>التغير %</th>
@@ -311,7 +312,7 @@
           </tr>
         </thead>
         <tbody id="radar-tbody">
-          <tr><td colspan="12">جاري تحميل البيانات...</td></tr>
+          <tr><td colspan="13">جاري تحميل البيانات...</td></tr>
         </tbody>
       </table>
     </div>
@@ -444,7 +445,7 @@
         document.getElementById("kpi-sweep").textContent = sweepCount;
 
         if (!filtered.length) {
-          tbody.innerHTML = '<tr><td colspan="12">لا توجد إشارات مطابقة للفلتر الحالي.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="13">لا توجد إشارات مطابقة للفلتر الحالي.</td></tr>';
           return;
         }
 
@@ -472,6 +473,7 @@
               <td><span class="badge ${badgeClass}">${escapeHtml(badgeText)}</span></td>
               <td><span class="${regimeClass}">${escapeHtml(String(r.regime_1h || "-"))}</span><br><span class="meta">${escapeHtml(String(r.matched_strategy || "-"))}</span></td>
               <td>${r.price != null ? Number(r.price).toFixed(2) : "-"}</td>
+              <td>${r.double_bottom ? `✔ ${r.double_bottom.date}<br>وقف ${r.double_bottom.stop} | هدف ${r.double_bottom.target}` : "-"}</td>
               <td>${r.stop != null ? Number(r.stop).toFixed(2) : "-"}</td>
               <td>${r.target != null ? Number(r.target).toFixed(2) : "-"}</td>
               <td class="${chgClass}">${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%</td>
@@ -520,7 +522,7 @@
         } catch (err) {
           showError(`تعذر قراءة signals.json: ${err.message}`);
           document.getElementById("radar-tbody").innerHTML =
-            '<tr><td colspan="12">تعذر تحميل البيانات حالياً.</td></tr>';
+            '<tr><td colspan="13">تعذر تحميل البيانات حالياً.</td></tr>';
         }
       }
 
